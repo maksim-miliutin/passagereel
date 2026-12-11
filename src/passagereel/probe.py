@@ -9,12 +9,8 @@ stops drop out of it, whether it only repeats the schedule, and how big it is.
 
 import argparse
 import hashlib
-import http.client
 import json
-import shutil
 import time
-import urllib.error
-import urllib.request
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -26,8 +22,7 @@ from passagereel.match import NO_STOPS, Mark, Stops, reported, service_day, stop
 from passagereel.method import EARLY, LATE
 from passagereel.networks import NETWORKS, network
 from passagereel.schedule import Schedule, ScheduleError, load, service_days
-
-AGENT = "passagereel-probe (+https://github.com/maksim-miliutin/passagereel)"
+from passagereel.web import FETCH_ERRORS, download, get, reason
 
 Key = tuple[date | None, str]
 
@@ -392,9 +387,9 @@ def watch(
             received_at = int(started)
             try:
                 payload = fetch()
-            except (OSError, http.client.HTTPException) as error:
-                tally.failed(_reason(error))
-                _say(received_at, f"failed: {_reason(error)}")
+            except FETCH_ERRORS as error:
+                tally.failed(reason(error))
+                _say(received_at, f"failed: {reason(error)}")
             else:
                 digest = hashlib.sha256(payload).digest()
                 if digest == previous:
@@ -432,30 +427,8 @@ def write_report(out: Path, report: dict[str, object]) -> None:
     (out / "report.json").write_text(text + "\n", encoding="utf-8")
 
 
-def _reason(error: Exception) -> str:
-    if isinstance(error, urllib.error.HTTPError):
-        return f"http {error.code}"
-
-    return type(error).__name__
-
-
 def _say(received_at: int, text: str) -> None:
     print(time.strftime("%H:%M:%S", time.localtime(received_at)), text, flush=True)
-
-
-def _get(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return bytes(response.read())
-
-
-def _download(url: str, path: Path) -> dict[str, object]:
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=120) as response, path.open("wb") as file:
-        shutil.copyfileobj(response, file)
-        modified = response.headers.get("Last-Modified")
-
-    return {"url": url, "last_modified": modified, "bytes": path.stat().st_size}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -484,9 +457,9 @@ def main(argv: list[str] | None = None) -> int:
     print("downloading the schedule", flush=True)
     gtfs = args.out / "gtfs.zip"
     try:
-        source = _download(args.schedule, gtfs)
+        source = download(args.schedule, gtfs)
         schedule = load(gtfs, start, until)
-    except (OSError, http.client.HTTPException, ScheduleError) as error:
+    except (*FETCH_ERRORS, ScheduleError) as error:
         print(f"no schedule: {error}")
         return 1
 
@@ -496,7 +469,7 @@ def main(argv: list[str] | None = None) -> int:
     tally.notes["schedule_file"] = source
     tally.notes["feed_url"] = args.feed
     tally.notes["interval"] = args.interval
-    watch(tally, lambda: _get(args.feed), Plan(until, args.interval, args.out))
+    watch(tally, lambda: get(args.feed), Plan(until, args.interval, args.out))
     print(f"report written to {args.out / 'report.json'}")
 
     return 0

@@ -4,7 +4,7 @@ Votre bus est-il vraiment à l'heure ?
 
 PassageRéel garde la mémoire de la façon dont les bus et les trams roulent vraiment en France. Chaque jour, il compare les données temps réel publiées par les réseaux à leurs horaires, pour dire comment une ligne a roulé sur le dernier mois et sur l'année.
 
-Le projet commence : pour l'instant, il sait seulement sonder le flux d'un réseau.
+Le projet commence : il sait sonder le flux d'un réseau et collecter les flux des réseaux suivis.
 
 ## Sonder un réseau
 
@@ -27,6 +27,14 @@ Linux et macOS :
 Par défaut, la sonde lit le réseau ilévia (Lille) toutes les 30 secondes ; `--network tbm` ou `--network zou-express` choisit un autre réseau suivi. Le rapport s'écrit dans `probe-out/<réseau>/report.json` au fil de l'eau ; Ctrl+C arrête la sonde et écrit le rapport final.
 
 Pour un réseau qui n'est pas dans la liste : `--schedule <adresse du GTFS> --feed <adresse du GTFS-RT>`.
+
+## Collecter
+
+Le collecteur lit le flux de chaque réseau suivi toutes les 30 secondes, sans s'arrêter, et garde ce qu'il dit dans `data/live.sqlite`. Les horaires de chaque réseau sont téléchargés une fois par jour, et chaque version est gardée dans `data/<réseau>/schedules/` : une journée se relit toujours avec les horaires qui étaient en vigueur.
+
+    .venv/bin/python -m passagereel.collect --data data
+
+`--network ilevia` limite la collecte à un réseau ; `--verbose` note chaque lecture du flux.
 
 ## Réseaux suivis
 
