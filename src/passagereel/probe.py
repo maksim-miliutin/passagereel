@@ -4,7 +4,7 @@ Before any collector is built: how many feed trips match the schedule, how many
 scheduled trips get realtime data at all, which fields the feed fills, when passed
 stops drop out of it, whether it only repeats the schedule, and how big it is.
 
-    python -m passagereel.probe --hours 3
+    python -m passagereel.probe --network ilevia --hours 3
 """
 
 import argparse
@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from passagereel.feed import Event, FeedError, Passage, Snapshot, TripReport, parse
+from passagereel.networks import NETWORKS, network
 from passagereel.schedule import (
     Schedule,
     ScheduleError,
@@ -32,8 +33,6 @@ from passagereel.schedule import (
     service_days,
 )
 
-ILEVIA_SCHEDULE = "https://media.ilevia.fr/opendata/gtfs.zip"
-ILEVIA_FEED = "https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt"
 AGENT = "passagereel-probe (+https://github.com/maksim-miliutin/passagereel)"
 
 # A trip the feed gives no service day for is placed on the day whose schedule
@@ -530,17 +529,22 @@ def _download(url: str, path: Path) -> dict[str, object]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m passagereel.probe",
-        description="Watch a GTFS-RT feed against its schedule and write probe-out/report.json.",
+        description="Watch a GTFS-RT feed against its schedule and write a report.",
     )
-    parser.add_argument("--schedule", default=ILEVIA_SCHEDULE, help="GTFS zip url")
-    parser.add_argument("--feed", default=ILEVIA_FEED, help="GTFS-RT trip updates url")
+    parser.add_argument("--network", default="ilevia", choices=[n.id for n in NETWORKS])
+    parser.add_argument("--schedule", help="GTFS zip url, instead of the network's")
+    parser.add_argument("--feed", help="GTFS-RT trip updates url, instead of the network's")
     parser.add_argument("--hours", type=float, default=3.0)
     parser.add_argument("--interval", type=int, default=30, help="seconds between polls")
-    parser.add_argument("--out", type=Path, default=Path("probe-out"))
+    parser.add_argument("--out", type=Path, help="folder for the report, probe-out/<network>")
     args = parser.parse_args(argv)
     if args.interval < 10:
         parser.error("polling more often than every 10 s only loads the server")
 
+    chosen = network(args.network)
+    args.schedule = args.schedule or chosen.schedule
+    args.feed = args.feed or chosen.feed
+    args.out = args.out or Path("probe-out") / chosen.id
     args.out.mkdir(parents=True, exist_ok=True)
     start = int(time.time())
     until = start + int(args.hours * 3600)

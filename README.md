@@ -24,9 +24,17 @@ Linux et macOS :
     .venv/bin/python -m pip install -e .
     .venv/bin/python -m passagereel.probe --hours 3
 
-Par défaut, la sonde lit le réseau ilévia (Lille) toutes les 30 secondes. Le rapport s'écrit dans `probe-out/report.json` au fil de l'eau ; Ctrl+C arrête la sonde et écrit le rapport final.
+Par défaut, la sonde lit le réseau ilévia (Lille) toutes les 30 secondes ; `--network tbm` ou `--network zou-express` choisit un autre réseau suivi. Le rapport s'écrit dans `probe-out/<réseau>/report.json` au fil de l'eau ; Ctrl+C arrête la sonde et écrit le rapport final.
 
-Pour un autre réseau : `--schedule <adresse du GTFS> --feed <adresse du GTFS-RT>`.
+Pour un réseau qui n'est pas dans la liste : `--schedule <adresse du GTFS> --feed <adresse du GTFS-RT>`.
+
+## Réseaux suivis
+
+| Réseau | Licence | Source |
+|--------|---------|--------|
+| ilévia (Lille) | Licence Ouverte 2.0 | [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs) |
+| TBM (Bordeaux) | Licence Ouverte 1.0 | [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite) |
+| ZOU! Express (Région Sud) | Licence Ouverte 2.0 | [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3) |
 
 ## Développer
 
@@ -35,7 +43,3 @@ Pour un autre réseau : `--schedule <adresse du GTFS> --feed <adresse du GTFS-RT
     ruff format --check .
     mypy
     pytest
-
-## Données
-
-Horaires et temps réel ilévia : [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs), Licence Ouverte 2.0.
