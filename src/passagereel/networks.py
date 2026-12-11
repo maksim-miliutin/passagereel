@@ -1,0 +1,52 @@
+"""The networks PassageRéel watches, and where their open data is published."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Network:
+    id: str  # short and stable: it names folders and site pages
+    name: str
+    schedule: str  # GTFS zip
+    feed: str  # GTFS-RT trip updates
+    licence: str
+    source: str  # the page that publishes both files and names the licence
+
+
+# The Bordeaux key is not a secret: the publisher prints it on the dataset page
+# for everyone to use.
+NETWORKS = (
+    Network(
+        id="ilevia",
+        name="ilévia (Lille)",
+        schedule="https://media.ilevia.fr/opendata/gtfs.zip",
+        feed="https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt",
+        licence="Licence Ouverte 2.0",
+        source="https://transport.data.gouv.fr/datasets/ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs",
+    ),
+    Network(
+        id="tbm",
+        name="TBM (Bordeaux)",
+        schedule="https://bdx.mecatran.com/utw/ws/gtfsfeed/static/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt",
+        feed="https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt",
+        licence="Licence Ouverte 1.0",
+        source="https://transport.data.gouv.fr/datasets/offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite",
+    ),
+    Network(
+        id="zou-express",
+        name="ZOU! Express (Région Sud)",
+        schedule="https://www.datasud.fr/fr/dataset/datasets/3743/resource/5153/download/",
+        feed="https://proxy-data.zou.maregionsud.fr/GTFS-RT/GTFS-RT_trips_ZOU_express.pb",
+        licence="Licence Ouverte 2.0",
+        source="https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3",
+    ),
+)
+
+
+def network(network_id: str) -> Network:
+    for found in NETWORKS:
+        if found.id == network_id:
+            return found
+
+    known = ", ".join(n.id for n in NETWORKS)
+    raise KeyError(f"no network {network_id!r}; known: {known}")
