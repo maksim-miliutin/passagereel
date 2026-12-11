@@ -18,32 +18,18 @@ import urllib.request
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 
-from passagereel.feed import Event, FeedError, Passage, Snapshot, TripReport, parse
+from passagereel.feed import Event, FeedError, Snapshot, TripReport, parse
+from passagereel.match import NO_STOPS, Mark, Stops, reported, service_day, stops_of
+from passagereel.method import EARLY, LATE
 from passagereel.networks import NETWORKS, network
-from passagereel.schedule import (
-    Schedule,
-    ScheduleError,
-    StopTime,
-    day_of,
-    load,
-    planned,
-    service_days,
-)
+from passagereel.schedule import Schedule, ScheduleError, load, service_days
 
 AGENT = "passagereel-probe (+https://github.com/maksim-miliutin/passagereel)"
 
-# A trip the feed gives no service day for is placed on the day whose schedule
-# has it running within this many seconds of the moment the feed was read.
-SLACK = 2 * 3600
-
-# The design's proposal for on time: at most one minute early, at most five late.
-EARLY, LATE = -60, 300
-
 Key = tuple[date | None, str]
-Mark = int | str
 
 
 @dataclass(slots=True)
@@ -90,7 +76,7 @@ class Tally:
         self.dropped_untimed = 0
         self.vanished: list[int] = []
         self.previous: set[Key] = set()
-        self._index: dict[str, dict[Mark, StopTime]] = {}
+        self._stops: dict[str, Stops] = {}
 
     def failed(self, reason: str) -> None:
         self.polls += 1
@@ -214,7 +200,7 @@ class Tally:
         if report.trip_id is None:
             return None
 
-        day, source = self._day(report.trip_id, report.start_date, received_at)
+        day, source = service_day(self.schedule, report.trip_id, report.start_date, received_at)
         key = (day, report.trip_id)
         watched = self.watched.get(key)
         if watched is None:
@@ -232,7 +218,7 @@ class Tally:
         watched.relationships.add(report.relationship)
         watched.vehicle = watched.vehicle or report.vehicle_id is not None
 
-        index = self._stops(report.trip_id, day)
+        stops = self._stops_of(report.trip_id, day)
         present: set[Mark] = set()
         for passage in report.passages:
             self.arrivals[_kind(passage.arrival)] += 1
@@ -246,11 +232,12 @@ class Tally:
                 continue
 
             present.add(mark)
-            stop = _find(index, passage)
-            if index and stop is None:
+            stop = stops.find(passage)
+            if stops.by_mark and stop is None:
                 self.unmatched += 1
 
-            found = self._reported(passage, stop, day)
+            first = stop is not None and stop.sequence == stops.first
+            found = reported(self.schedule, passage, stop, day, first)
             if found is None:
                 continue
 
@@ -274,61 +261,16 @@ class Tally:
 
         return key
 
-    def _day(
-        self, trip_id: str, start_date: str | None, received_at: int
-    ) -> tuple[date | None, str]:
-        if start_date is not None:
-            try:
-                return day_of(start_date), "feed"
-            except ScheduleError:
-                return None, "unknown"
-
-        today = datetime.fromtimestamp(received_at, self.schedule.zone).date()
-        for day in (today, today - timedelta(days=1)):
-            span = self.schedule.span(trip_id, day)
-            if span is not None and span[0] - SLACK <= received_at <= span[1] + SLACK:
-                return day, "guessed"
-
-        return None, "unknown"
-
-    def _stops(self, trip_id: str, day: date | None) -> dict[Mark, StopTime]:
+    def _stops_of(self, trip_id: str, day: date | None) -> Stops:
         if day is None or not self.schedule.runs(trip_id, day):
-            return {}
+            return NO_STOPS
 
-        index = self._index.get(trip_id)
-        if index is None:
-            index = {}
-            for stop in self.schedule.stop_times.get(trip_id, ()):
-                index.setdefault(stop.sequence, stop)
-                index.setdefault(stop.stop_id, stop)
+        stops = self._stops.get(trip_id)
+        if stops is None:
+            stops = stops_of(self.schedule, trip_id)
+            self._stops[trip_id] = stops
 
-            self._index[trip_id] = index
-
-        return index
-
-    def _reported(
-        self, passage: Passage, stop: StopTime | None, day: date | None
-    ) -> tuple[int, int | None] | None:
-        """The moment the feed gives for a stop, and the planned moment it is set against."""
-        pairs = (
-            (passage.arrival, stop.arrival if stop else None),
-            (passage.departure, stop.departure if stop else None),
-        )
-        for event, plan in pairs:
-            if event is None:
-                continue
-
-            if plan is None and stop is not None:
-                plan = planned(stop)
-
-            due = self.schedule.due(day, plan) if day is not None and plan is not None else None
-            if event.time is not None:
-                return event.time, due
-
-            if event.delay is not None and due is not None:
-                return due + event.delay, due
-
-        return None
+        return stops
 
     def _coverage(self) -> tuple[int, int, list[dict[str, object]]]:
         """Scheduled trips due entirely inside the watched window, and how many the feed had."""
@@ -400,16 +342,6 @@ def _kind(event: Event | None) -> str:
         return "delay"
 
     return "empty"
-
-
-def _find(index: dict[Mark, StopTime], passage: Passage) -> StopTime | None:
-    if passage.sequence is not None and passage.sequence in index:
-        return index[passage.sequence]
-
-    if passage.stop_id is not None:
-        return index.get(passage.stop_id)
-
-    return None
 
 
 def _summary(values: list[int]) -> dict[str, int]:
