@@ -4,7 +4,7 @@ Votre bus est-il vraiment à l'heure ?
 
 PassageRéel garde la mémoire de la façon dont les bus et les trams roulent vraiment en France. Chaque jour, il compare les données temps réel publiées par les réseaux à leurs horaires, pour dire comment une ligne a roulé sur le dernier mois et sur l'année.
 
-Le projet commence : il sait sonder le flux d'un réseau et collecter les flux des réseaux suivis.
+Le projet commence : il sait sonder le flux d'un réseau, collecter les flux des réseaux suivis, fermer chaque journée dans un fichier Parquet et en tirer les chiffres de chaque ligne. Le site public viendra ensuite.
 
 ## Sonder un réseau
 
@@ -41,6 +41,12 @@ Le collecteur lit le flux de chaque réseau suivi toutes les 30 secondes, sans s
 Une fois par nuit, `passagereel.days` écrit chaque journée terminée dans un fichier Parquet, `data/days/<réseau>/<année>/<date>.parquet`. Il contient une ligne par arrêt prévu : l'heure prévue, l'heure donnée par le flux, le retard et un statut parmi `measured` (heure donnée), `canceled` (course supprimée), `skipped` (arrêt non desservi), `no_data` (course connue du flux, sans heure pour cet arrêt), `unseen` (course absente du flux) et `not_watched` (le collecteur ne lisait pas le flux à ce moment). Le fichier garde aussi les deux heures retenues par le collecteur, la dernière prévision avant l'arrêt et la première heure donnée une fois l'arrêt passé : si la méthode change, l'historique se recalcule. Les lignes de la journée quittent alors `live.sqlite`.
 
     .venv/bin/python -m passagereel.days --data data
+
+## Résumer
+
+`passagereel.summary` lit toutes les journées fermées d'un réseau et écrit ce que le site affichera, dans `data/site/<réseau>/` : `network.json` avec chaque ligne, puis un fichier par ligne avec chaque sens, chaque arrêt, chaque type de jour (semaine, samedi, dimanche et jours fériés) et chaque heure, sur les 30 derniers jours et depuis le début de la collecte. Ce ne sont que des comptes : passages prévus, mesurés, à l'heure (pas plus d'une minute d'avance ni plus de cinq minutes de retard), en avance, en retard, supprimés, sans données. Un arrêt prévu pendant que le collecteur ne lisait pas le flux n'entre dans aucun compte.
+
+    .venv/bin/python -m passagereel.summary --data data
 
 ## Réseaux suivis
 

@@ -177,6 +177,25 @@ def load(path: Path, start: int, end: int) -> Schedule:
     return schedule
 
 
+def stop_names(path: Path) -> dict[str, str]:
+    """Stop names from a GTFS zip, by stop id; empty when it has no stops.txt."""
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as error:
+        raise ScheduleError(f"{path}: not a zip file") from error
+
+    with archive:
+        members = _members(archive)
+        if "stops.txt" not in members:
+            return {}
+
+        return {
+            row["stop_id"]: row.get("stop_name", "")
+            for row in _rows(archive, members["stops.txt"])
+            if row.get("stop_id")
+        }
+
+
 def _read(archive: zipfile.ZipFile, members: dict[str, str], path: Path) -> Schedule:
     routes = {
         row["route_id"]: row.get("route_short_name") or row.get("route_long_name") or ""
