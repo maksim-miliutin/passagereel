@@ -36,6 +36,12 @@ Le collecteur lit le flux de chaque réseau suivi toutes les 30 secondes, sans s
 
 `--network ilevia` limite la collecte à un réseau ; `--verbose` note chaque lecture du flux.
 
+## Fermer les journées
+
+Une fois par nuit, `passagereel.days` écrit chaque journée terminée dans un fichier Parquet, `data/days/<réseau>/<année>/<date>.parquet`. Il contient une ligne par arrêt prévu : l'heure prévue, l'heure donnée par le flux, le retard et un statut parmi `measured` (heure donnée), `canceled` (course supprimée), `skipped` (arrêt non desservi), `no_data` (course connue du flux, sans heure pour cet arrêt), `unseen` (course absente du flux) et `not_watched` (le collecteur ne lisait pas le flux à ce moment). Le fichier garde aussi les deux heures retenues par le collecteur, la dernière prévision avant l'arrêt et la première heure donnée une fois l'arrêt passé : si la méthode change, l'historique se recalcule. Les lignes de la journée quittent alors `live.sqlite`.
+
+    .venv/bin/python -m passagereel.days --data data
+
 ## Réseaux suivis
 
 | Réseau | Licence | Source |
