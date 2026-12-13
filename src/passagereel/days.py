@@ -46,6 +46,7 @@ TYPES = {
     "ahead_at": "BIGINT",
     "behind": "BIGINT",
     "behind_at": "BIGINT",
+    "side": "VARCHAR",
     "schedule": "VARCHAR",
 }
 

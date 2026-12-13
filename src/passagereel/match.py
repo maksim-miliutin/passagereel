@@ -4,8 +4,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from passagereel.feed import Passage, Snapshot
-from passagereel.method import SLACK
+from passagereel.feed import Passage, Snapshot, TripReport
+from passagereel.method import SHIFT, SLACK
 from passagereel.schedule import Schedule, ScheduleError, StopTime, day_of, planned
 
 Mark = int | str
@@ -36,6 +36,14 @@ class Reading:
     sequence: int
     status: str  # SCHEDULED, SKIPPED, NO_DATA or UNSCHEDULED, as the feed put it
     moment: int | None  # epoch seconds the feed gives for the stop
+    side: str | None = None  # arrival or departure: which of the feed's times moment is
+
+
+@dataclass(frozen=True, slots=True)
+class Reported:
+    moment: int  # epoch seconds the feed gives
+    due: int | None  # the scheduled moment of the same kind, when the stop is known
+    side: str  # arrival or departure
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,16 +94,16 @@ def due_seconds(stop: StopTime, first: bool) -> int | None:
 
 def reported(
     schedule: Schedule, passage: Passage, stop: StopTime | None, day: date | None, first: bool
-) -> tuple[int, int | None] | None:
+) -> Reported | None:
     """The moment the feed gives for a stop, and the planned moment it is set against."""
     events = [
-        (passage.arrival, stop.arrival if stop else None),
-        (passage.departure, stop.departure if stop else None),
+        ("arrival", passage.arrival, stop.arrival if stop else None),
+        ("departure", passage.departure, stop.departure if stop else None),
     ]
     if first:
         events.reverse()
 
-    for event, plan in events:
+    for side, event, plan in events:
         if event is None:
             continue
 
@@ -104,10 +112,10 @@ def reported(
 
         due = schedule.due(day, plan) if day is not None and plan is not None else None
         if event.time is not None:
-            return event.time, due
+            return Reported(event.time, due, side)
 
         if event.delay is not None and due is not None:
-            return due + event.delay, due
+            return Reported(due + event.delay, due, side)
 
     return None
 
@@ -119,6 +127,9 @@ def readings(schedule: Schedule, snapshot: Snapshot, received_at: int) -> Iterat
             continue
 
         day, _ = service_day(schedule, report.trip_id, report.start_date, received_at)
+        if day is not None:
+            day = _settled(schedule, report, report.trip_id, day)
+
         if day is None:
             continue
 
@@ -135,8 +146,15 @@ def readings(schedule: Schedule, snapshot: Snapshot, received_at: int) -> Iterat
             if sequence is None:
                 continue
 
-            moment = reported(schedule, passage, stop, day, first=sequence == stops.first)
-            found.append(Reading(sequence, passage.relationship, moment[0] if moment else None))
+            given = reported(schedule, passage, stop, day, first=sequence == stops.first)
+            found.append(
+                Reading(
+                    sequence,
+                    passage.relationship,
+                    given.moment if given else None,
+                    given.side if given else None,
+                )
+            )
 
         yield TripReading(
             service_day=day,
@@ -145,3 +163,41 @@ def readings(schedule: Schedule, snapshot: Snapshot, received_at: int) -> Iterat
             vehicle=report.vehicle_id is not None,
             stops=tuple(found),
         )
+
+
+def _settled(schedule: Schedule, report: TripReport, trip_id: str, day: date) -> date | None:
+    """The service day whose schedule the feed's times fit; None when no day near it does.
+
+    Some feeds name the day before for a trip they give the times of. A moment more
+    than SHIFT seconds from the schedule of the named day moves the trip to the day
+    before or after, when it runs then and fits; failing that, the trip is left out
+    rather than kept half a day late.
+    """
+    stops = stops_of(schedule, trip_id)
+
+    def gap(on: date) -> int | None:
+        for passage in report.passages:
+            stop = stops.find(passage)
+            if stop is None:
+                continue
+
+            given = reported(schedule, passage, stop, on, first=stop.sequence == stops.first)
+            if given is not None and given.due is not None:
+                return given.moment - given.due
+
+        return None
+
+    named = schedule.runs(trip_id, day)
+    if named:
+        off = gap(day)
+        if off is None or abs(off) <= SHIFT:
+            return day
+
+    for other in (day + timedelta(days=1), day - timedelta(days=1)):
+        if schedule.runs(trip_id, other):
+            off = gap(other)
+            if off is not None and abs(off) <= SHIFT:
+                return other
+
+    # A trip the schedule does not run near that day has nothing to be checked against.
+    return None if named else day

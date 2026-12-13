@@ -149,6 +149,22 @@ def test_a_trip_measured_only_where_the_schedule_has_no_time_is_no_echo(
     assert (rows["T1", 2].status, rows["T1", 2].delay) == ("measured", None)
 
 
+@pytest.mark.parametrize(("side", "delay"), [("departure", 60), ("arrival", 90)])
+def test_a_feed_time_is_set_against_the_scheduled_time_of_its_kind(
+    schedule: Schedule, store: Store, side: str, delay: int
+) -> None:
+    # T1 is due at its last stop at 08:10:00 and leaves it at 08:10:30, Paris time.
+    watch(store, moment(2026, 12, 11, 6, 30), moment(2026, 12, 11, 8, 0))
+    last = Reading(3, "SCHEDULED", moment(2026, 12, 11, 7, 11, 30), side)
+    store.record(
+        "net", moment(2026, 12, 11, 7, 12), [TripReading(DAY, "T1", "SCHEDULED", False, (last,))]
+    )
+
+    rows = by_stop(close(schedule, store, "net", DAY, "a.zip").rows)
+
+    assert (rows["T1", 3].delay, rows["T1", 3].side) == (delay, side)
+
+
 def test_a_trip_never_in_the_feed_while_it_was_watched_is_unseen(
     schedule: Schedule, store: Store
 ) -> None:

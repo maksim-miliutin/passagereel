@@ -37,6 +37,7 @@ BASE = Row(
     ahead_at=None,
     behind=None,
     behind_at=None,
+    side=None,
     schedule="a.zip",
 )
 
@@ -58,6 +59,7 @@ def test_a_written_day_reads_back_the_same(tmp_path: Path) -> None:
         received_at=moment(2026, 12, 11, 7, 2),
         behind=moment(2026, 12, 11, 7, 1),
         behind_at=moment(2026, 12, 11, 7, 2),
+        side="departure",
     )
     rows = [BASE, measured]
     path = tmp_path / "day.parquet"

@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS stop (
     ahead_at INTEGER,
     behind INTEGER,
     behind_at INTEGER,
+    side TEXT,
     PRIMARY KEY (network, service_day, trip_id, stop_sequence)
 ) WITHOUT ROWID;
 """
@@ -73,15 +74,16 @@ ON CONFLICT DO UPDATE SET
 # reports about a stop already passed are corrections at best and noise at worst.
 UPSERT_STOP = """
 INSERT INTO stop (
-    network, service_day, trip_id, stop_sequence, status, ahead, ahead_at, behind, behind_at
+    network, service_day, trip_id, stop_sequence, status, ahead, ahead_at, behind, behind_at, side
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT DO UPDATE SET
     status = CASE WHEN stop.behind IS NULL THEN excluded.status ELSE stop.status END,
     ahead = coalesce(excluded.ahead, stop.ahead),
     ahead_at = CASE WHEN excluded.ahead IS NULL THEN stop.ahead_at ELSE excluded.ahead_at END,
     behind = coalesce(stop.behind, excluded.behind),
-    behind_at = CASE WHEN stop.behind IS NULL THEN excluded.behind_at ELSE stop.behind_at END
+    behind_at = CASE WHEN stop.behind IS NULL THEN excluded.behind_at ELSE stop.behind_at END,
+    side = CASE WHEN stop.behind IS NULL THEN coalesce(excluded.side, stop.side) ELSE stop.side END
 """
 
 
@@ -98,6 +100,7 @@ class SeenStop:
     ahead_at: int | None
     behind: int | None
     behind_at: int | None
+    side: str | None = None  # arrival or departure: which of the feed's times the moments are
 
 
 class Store:
@@ -108,6 +111,11 @@ class Store:
         self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.execute("PRAGMA busy_timeout=10000")
         self.db.executescript(SCHEMA)
+        # A store made before stops kept their side gains the column; its rows read
+        # as of unknown side, and are judged as they were before.
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(stop)")}
+        if "side" not in columns:
+            self.db.execute("ALTER TABLE stop ADD COLUMN side TEXT")
 
     def close(self) -> None:
         self.db.close()
@@ -131,9 +139,21 @@ class Store:
     def record(self, network: str, received_at: int, trips: Iterable[TripReading]) -> int:
         """Write one snapshot's readings; returns how many stop rows it touched."""
         stops = 0
+        # Some feeds keep yesterday's trips until long after the day was closed. The
+        # day now lives in its file: rows for it here would never be closed again.
+        closed = {
+            row[0]
+            for row in self.db.execute(
+                "SELECT service_day FROM day WHERE network = ? AND closed_at IS NOT NULL",
+                (network,),
+            )
+        }
         with self.db:
             for trip in trips:
                 day = trip.service_day.isoformat()
+                if day in closed:
+                    continue
+
                 self.db.execute(
                     UPSERT_TRIP,
                     (
@@ -162,6 +182,7 @@ class Store:
                             received_at if ahead else None,
                             moment if behind else None,
                             received_at if behind else None,
+                            reading.side,
                         ),
                     )
                     stops += 1
@@ -214,7 +235,7 @@ class Store:
 
     def stops(self, network: str, day: date) -> dict[tuple[str, int], SeenStop]:
         rows = self.db.execute(
-            "SELECT trip_id, stop_sequence, status, ahead, ahead_at, behind, behind_at "
+            "SELECT trip_id, stop_sequence, status, ahead, ahead_at, behind, behind_at, side "
             "FROM stop WHERE network = ? AND service_day = ?",
             (network, day.isoformat()),
         )

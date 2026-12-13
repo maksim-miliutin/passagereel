@@ -38,6 +38,7 @@ BASE = Row(
     ahead_at=None,
     behind=None,
     behind_at=None,
+    side=None,
     schedule="a.zip",
 )
 

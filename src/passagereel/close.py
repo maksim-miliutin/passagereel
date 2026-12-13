@@ -12,7 +12,8 @@ A stop ends up with one status:
 
 The moment kept for a measured stop is the first one the feed gave once the stop
 was behind, or failing that the last one it gave while the stop was still ahead,
-provided the feed gave it shortly before the moment it predicts.
+provided the feed gave it shortly before the moment it predicts. It is set against
+the scheduled time of the same kind, arrival or departure.
 
 A trip whose every measured stop sits on its scheduled time to the second is taken
 for a feed that repeats the schedule, not for a trip measured on time: some feeds
@@ -59,6 +60,7 @@ class Row:
     ahead_at: int | None
     behind: int | None
     behind_at: int | None
+    side: str | None  # arrival or departure: which of the feed's times the moments are
     schedule: str  # the schedule file the day was read against
 
 
@@ -129,6 +131,9 @@ def close(schedule: Schedule, store: Store, network: str, day: date, file: str) 
             looked = trip_watched if scheduled is None else _was_watched(watched, scheduled)
             held = seen_stops.get((trip_id, stop.sequence))
             status, reported, received_at = _status(seen, held, looked)
+            if status == "measured" and held is not None and held.side is not None:
+                scheduled = _judged(schedule, day, stop, held.side, scheduled)
+
             trip_rows.append(
                 Row(
                     network=network,
@@ -153,6 +158,7 @@ def close(schedule: Schedule, store: Store, network: str, day: date, file: str) 
                     ahead_at=held.ahead_at if held else None,
                     behind=held.behind if held else None,
                     behind_at=held.behind_at if held else None,
+                    side=held.side if held else None,
                     schedule=file,
                 )
             )
@@ -175,6 +181,17 @@ def _scheduled(schedule: Schedule, day: date, stop: StopTime, first: bool) -> in
     seconds = due_seconds(stop, first)
 
     return schedule.due(day, seconds) if seconds is not None else None
+
+
+def _judged(
+    schedule: Schedule, day: date, stop: StopTime, side: str, otherwise: int | None
+) -> int | None:
+    """The scheduled moment of the kind the feed gave: arrival against arrival, departure
+    against departure. A feed with departures only would otherwise be set against
+    arrivals, and every stop with a scheduled wait would look late by that wait."""
+    seconds = stop.arrival if side == "arrival" else stop.departure
+
+    return schedule.due(day, seconds) if seconds is not None else otherwise
 
 
 def _status(
