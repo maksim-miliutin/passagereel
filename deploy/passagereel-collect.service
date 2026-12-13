@@ -1,0 +1,23 @@
+[Unit]
+Description=PassageRéel: read the networks' realtime feeds
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=passagereel
+Group=passagereel
+WorkingDirectory=/var/lib/passagereel
+ExecStart=/opt/passagereel/.venv/bin/python -m passagereel.collect --data /var/lib/passagereel
+Restart=always
+RestartSec=30
+Nice=5
+MemoryMax=800M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/passagereel
+
+[Install]
+WantedBy=multi-user.target
