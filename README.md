@@ -86,6 +86,16 @@ Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
 | TBM (Bordeaux) | Licence Ouverte 1.0 | [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite) |
 | ZOU! Express (Région Sud) | Licence Ouverte 2.0 | [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3) |
 
+## Site
+
+Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans serveur. Il lit les chiffres de `data/<réseau>/`, que la publication copie depuis la branche `figures`. Pour l'essayer avec des chiffres locaux, copier `data/site/` vers `site/public/data/`.
+
+Il faut Node.js 24 (voir `site/.nvmrc`).
+
+    cd site
+    npm ci
+    npm run dev
+
 ## Développer
 
     pip install -e ".[dev]"
@@ -93,3 +103,8 @@ Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
     ruff format --check .
     mypy
     pytest
+
+    cd site
+    npm run typecheck
+    npm test
+    npm run build

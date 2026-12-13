@@ -9,3 +9,7 @@ build/
 
 data/
 probe-out/
+
+node_modules/
+site/dist/
+site/public/data/
