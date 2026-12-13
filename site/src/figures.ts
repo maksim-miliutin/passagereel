@@ -28,6 +28,7 @@ export type Method = {
 	early: number;
 	late: number;
 	gap: number;
+	fresh: number;
 	delay_edges: number[];
 };
 

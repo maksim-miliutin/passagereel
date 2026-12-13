@@ -7,6 +7,7 @@ from samples import GTFS, moment, write_gtfs
 
 from passagereel.close import Row, close, day_type, finished, holidays
 from passagereel.match import Reading, TripReading
+from passagereel.method import FRESH
 from passagereel.schedule import Schedule, load
 from passagereel.store import Store
 
@@ -82,6 +83,70 @@ def test_the_moment_from_behind_the_stop_wins_over_the_last_prediction(
         moment(2026, 12, 11, 7, 10),
         moment(2026, 12, 11, 7, 13),
     )
+
+
+@pytest.mark.parametrize(("lead", "status"), [(FRESH, "measured"), (FRESH + 1, "no_data")])
+def test_a_prediction_counts_only_when_given_shortly_before_its_moment(
+    schedule: Schedule, store: Store, lead: int, status: str
+) -> None:
+    watch(store, moment(2026, 12, 11, 6, 30), moment(2026, 12, 11, 8, 0))
+    predicted = moment(2026, 12, 11, 7, 11)
+    last = Reading(3, "SCHEDULED", predicted)
+    store.record("net", predicted - lead, [TripReading(DAY, "T1", "SCHEDULED", False, (last,))])
+
+    rows = by_stop(close(schedule, store, "net", DAY, "a.zip").rows)
+
+    assert rows["T1", 3].status == status
+    assert rows["T1", 3].ahead == predicted
+
+
+def test_a_trip_that_only_repeats_the_schedule_is_an_echo(schedule: Schedule, store: Store) -> None:
+    watch(store, moment(2026, 12, 11, 6, 30), moment(2026, 12, 11, 8, 0))
+    first = Reading(1, "SCHEDULED", moment(2026, 12, 11, 7, 0))
+    last = Reading(3, "SCHEDULED", moment(2026, 12, 11, 7, 10))
+    store.record(
+        "net",
+        moment(2026, 12, 11, 7, 12),
+        [TripReading(DAY, "T1", "SCHEDULED", False, (first, last))],
+    )
+
+    rows = by_stop(close(schedule, store, "net", DAY, "a.zip").rows)
+
+    assert (rows["T1", 1].status, rows["T1", 3].status) == ("echo", "echo")
+    assert rows["T1", 3].delay == 0
+    assert rows["T1", 2].status == "no_data"
+
+
+def test_one_stop_off_the_schedule_keeps_the_whole_trip_measured(
+    schedule: Schedule, store: Store
+) -> None:
+    watch(store, moment(2026, 12, 11, 6, 30), moment(2026, 12, 11, 8, 0))
+    first = Reading(1, "SCHEDULED", moment(2026, 12, 11, 7, 0))
+    last = Reading(3, "SCHEDULED", moment(2026, 12, 11, 7, 10, 30))
+    store.record(
+        "net",
+        moment(2026, 12, 11, 7, 12),
+        [TripReading(DAY, "T1", "SCHEDULED", False, (first, last))],
+    )
+
+    rows = by_stop(close(schedule, store, "net", DAY, "a.zip").rows)
+
+    assert (rows["T1", 1].status, rows["T1", 1].delay) == ("measured", 0)
+    assert (rows["T1", 3].status, rows["T1", 3].delay) == ("measured", 30)
+
+
+def test_a_trip_measured_only_where_the_schedule_has_no_time_is_no_echo(
+    schedule: Schedule, store: Store
+) -> None:
+    watch(store, moment(2026, 12, 11, 6, 30), moment(2026, 12, 11, 8, 0))
+    middle = Reading(2, "SCHEDULED", moment(2026, 12, 11, 7, 5))
+    store.record(
+        "net", moment(2026, 12, 11, 7, 6), [TripReading(DAY, "T1", "SCHEDULED", False, (middle,))]
+    )
+
+    rows = by_stop(close(schedule, store, "net", DAY, "a.zip").rows)
+
+    assert (rows["T1", 2].status, rows["T1", 2].delay) == ("measured", None)
 
 
 def test_a_trip_never_in_the_feed_while_it_was_watched_is_unseen(

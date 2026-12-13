@@ -63,6 +63,7 @@ def data(tmp_path: Path) -> Path:
             replace(BASE, trip_id="T4", status="not_watched"),
             measured(-30, route_id="R/2", route="10", trip_id="T5"),
             measured(-30, route_id="R-2", route="2", trip_id="T6"),
+            replace(BASE, route_id="R-2", route="2", trip_id="T7", status="echo", delay=0),
         ],
         day_path(folder, "net", LAST),
     )
@@ -98,6 +99,16 @@ def test_a_line_is_counted_over_the_last_30_days_and_since_the_start(data: Path)
     everything = lines["R1"]["periods"]["all"]
     assert (everything["planned"], everything["measured"], everything["early"]) == (6, 3, 1)
     assert everything["trips"] == 3
+
+
+def test_a_trip_that_only_echoed_the_schedule_is_missing_and_not_seen(data: Path) -> None:
+    summarize(data, NET, moment(2026, 12, 12, 4, 0))
+
+    lines = {line["route_id"]: line for line in site(data, "network.json")["lines"]}
+    recent = lines["R-2"]["periods"]["30d"]
+    assert (recent["planned"], recent["measured"], recent["on_time"]) == (2, 1, 1)
+    assert recent["missing"] == 1
+    assert (recent["trips"], recent["trips_seen"]) == (2, 1)
 
 
 def test_a_stop_not_watched_is_left_out_of_every_figure(data: Path) -> None:
@@ -137,6 +148,7 @@ def test_the_network_file_states_the_method_and_the_days(data: Path) -> None:
         2,
     )
     assert network["method"]["early"] == -60
+    assert network["method"]["fresh"] == 120
     assert network["periods"]["30d"] == {"from": "2026-11-12", "to": "2026-12-11"}
 
 
