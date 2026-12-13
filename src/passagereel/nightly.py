@@ -6,10 +6,12 @@ python -m passagereel.nightly --data data
 import argparse
 import logging
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 from passagereel.days import close_finished
 from passagereel.networks import NETWORKS, Network
+from passagereel.publish import PublishError, publish
 from passagereel.store import Store
 from passagereel.summary import summarize
 
@@ -38,11 +40,23 @@ def main(argv: list[str] | None = None) -> int:
         description="Close the finished days, then write the site's figures.",
     )
     parser.add_argument("--data", type=Path, default=Path("data"))
+    parser.add_argument("--publish", metavar="REMOTE", help="git remote for the figures branch")
+    parser.add_argument("--key", type=Path, help="ssh key allowed to push to that remote")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    written = nightly(args.data, list(NETWORKS), int(time.time()))
+    now = int(time.time())
+    written = nightly(args.data, list(NETWORKS), now)
     log.info("%d files written", len(written))
+    if args.publish is None:
+        return 0
+
+    day = datetime.fromtimestamp(now, UTC).date().isoformat()
+    try:
+        publish(args.data / "site", args.publish, f"figures {day}", args.key)
+    except PublishError as error:
+        log.error("figures not sent: %s", error)
+        return 1
 
     return 0
 
