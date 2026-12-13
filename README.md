@@ -54,7 +54,7 @@ Chaque nuit, `passagereel.nightly` fait les deux à la suite : il ferme les jour
 
 ## Installer sur un serveur
 
-Pour un serveur Linux avec systemd et Python 3.12 ou plus récent (Ubuntu 24.04, Debian 13). Le collecteur tourne sans fin ; la fermeture des journées passe chaque matin à 5 h 30, heure de Paris. Les données vont dans `/var/lib/passagereel`.
+Pour un serveur Linux avec systemd, git et Python 3.12 ou plus récent (Ubuntu 24.04, Debian 13). Le collecteur tourne sans fin ; la fermeture des journées passe chaque matin à 5 h 30, heure de Paris, puis envoie les chiffres sur la branche `figures` du dépôt. Les données vont dans `/var/lib/passagereel`.
 
     sudo useradd --system --create-home --home-dir /var/lib/passagereel passagereel
     sudo git clone https://github.com/maksim-miliutin/passagereel.git /opt/passagereel
@@ -63,6 +63,14 @@ Pour un serveur Linux avec systemd et Python 3.12 ou plus récent (Ubuntu 24.04,
     sudo cp /opt/passagereel/deploy/passagereel-* /etc/systemd/system/
     sudo systemctl daemon-reload
     sudo systemctl enable --now passagereel-collect.service passagereel-nightly.timer
+
+Pour l'envoi des chiffres, le serveur a sa propre clé, qui ne peut écrire que dans ce dépôt :
+
+    sudo -u passagereel mkdir -m 700 -p /var/lib/passagereel/.ssh
+    sudo -u passagereel ssh-keygen -t ed25519 -N "" -C passagereel-figures -f /var/lib/passagereel/.ssh/figures
+    sudo cat /var/lib/passagereel/.ssh/figures.pub
+
+La clé publique s'ajoute dans GitHub, Settings > Deploy keys, avec « Allow write access ».
 
 Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
 
