@@ -22,3 +22,7 @@ FRESH = 120
 # A trip the feed gives no service day for is placed on the day whose schedule has
 # it running within this many seconds of the moment the feed was read.
 SLACK = 2 * 3600
+
+# A feed moment this far from the schedule of the day the feed names belongs to
+# the day before or after it: no vehicle runs half a day late.
+SHIFT = 12 * 3600

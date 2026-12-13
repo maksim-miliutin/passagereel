@@ -1,3 +1,4 @@
+import sqlite3
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
@@ -92,6 +93,17 @@ def test_forgetting_a_day_closes_it_and_leaves_other_days(store: Store) -> None:
     assert store.open_days("net") == [other]
 
 
+def test_reports_about_a_closed_day_are_left_out(store: Store) -> None:
+    store.use_schedule("net", DAY, "a.zip")
+    store.forget("net", DAY, closed_at=500)
+
+    touched = store.record("net", 600, trip(Reading(1, "SCHEDULED", 700)))
+
+    assert touched == 0
+    assert store.stops("net", DAY) == {}
+    assert store.trips("net", DAY) == {}
+
+
 def test_rows_survive_reopening_the_file(tmp_path: Path) -> None:
     first = Store(tmp_path / "live.sqlite")
     first.record("net", 100, trip(Reading(1, "SCHEDULED", 200)))
@@ -102,3 +114,41 @@ def test_rows_survive_reopening_the_file(tmp_path: Path) -> None:
     again.close()
 
     assert stops["T1", 1].ahead == 200
+
+
+def test_the_side_follows_the_predictions_and_stays_with_the_moment_from_behind(
+    store: Store,
+) -> None:
+    store.record("net", 100, trip(Reading(1, "SCHEDULED", 200, "arrival")))
+    store.record("net", 150, trip(Reading(1, "SCHEDULED", 210, "departure")))
+    assert store.stops("net", DAY)["T1", 1].side == "departure"
+
+    store.record("net", 250, trip(Reading(1, "SCHEDULED", 240, "arrival")))
+    store.record("net", 300, trip(Reading(1, "SCHEDULED", 245, "departure")))
+    store.record("net", 350, trip(Reading(1, "NO_DATA", None)))
+
+    assert store.stops("net", DAY)["T1", 1] == SeenStop("SCHEDULED", 210, 150, 240, 250, "arrival")
+
+
+def test_a_store_from_before_sides_were_kept_gains_the_column(tmp_path: Path) -> None:
+    path = tmp_path / "live.sqlite"
+    old = sqlite3.connect(path)
+    old.execute(
+        "CREATE TABLE stop (network TEXT NOT NULL, service_day TEXT NOT NULL, "
+        "trip_id TEXT NOT NULL, stop_sequence INTEGER NOT NULL, status TEXT NOT NULL, "
+        "ahead INTEGER, ahead_at INTEGER, behind INTEGER, behind_at INTEGER, "
+        "PRIMARY KEY (network, service_day, trip_id, stop_sequence)) WITHOUT ROWID"
+    )
+    old.execute(
+        "INSERT INTO stop VALUES ('net', '2026-12-11', 'T1', 1, 'SCHEDULED', 200, 100, NULL, NULL)"
+    )
+    old.commit()
+    old.close()
+
+    store = Store(path)
+    store.record("net", 150, trip(Reading(2, "SCHEDULED", 260, "arrival")))
+    stops = store.stops("net", DAY)
+    store.close()
+
+    assert stops["T1", 1] == SeenStop("SCHEDULED", 200, 100, None, None, None)
+    assert stops["T1", 2].side == "arrival"

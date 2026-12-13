@@ -236,7 +236,7 @@ class Tally:
             if found is None:
                 continue
 
-            moment, due = found
+            moment, due = found.moment, found.due
             watched.due[mark] = moment
             if due is None:
                 continue
