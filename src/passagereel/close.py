@@ -3,6 +3,7 @@
 A stop ends up with one status:
 
     measured     the feed gave a moment for it
+    echo         the feed gave moments, but for the whole trip only the scheduled ones
     canceled     the feed said the whole trip would not run
     skipped      the feed said the trip would not call at this stop
     no_data      the feed knew the trip but gave nothing usable for this stop
@@ -10,15 +11,21 @@ A stop ends up with one status:
     not_watched  the collector was not reading the feed when the stop was due
 
 The moment kept for a measured stop is the first one the feed gave once the stop
-was behind, or failing that the last one it gave while the stop was still ahead.
+was behind, or failing that the last one it gave while the stop was still ahead,
+provided the feed gave it shortly before the moment it predicts.
+
+A trip whose every measured stop sits on its scheduled time to the second is taken
+for a feed that repeats the schedule, not for a trip measured on time: some feeds
+send the timetable for trips they do not track, and counting those as on time would
+make a network look better the less it knows.
 """
 
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from passagereel.match import due_seconds
-from passagereel.method import GAP
+from passagereel.method import FRESH, GAP
 from passagereel.schedule import Schedule, StopTime
 from passagereel.store import SeenStop, SeenTrip, Store
 
@@ -117,11 +124,12 @@ def close(schedule: Schedule, store: Store, network: str, day: date, file: str) 
         ]
         # A stop without a time of its own was watched if the trip was.
         trip_watched = any(_was_watched(watched, m) for m in moments if m is not None)
+        trip_rows: list[Row] = []
         for stop, scheduled in zip(times, moments, strict=True):
             looked = trip_watched if scheduled is None else _was_watched(watched, scheduled)
             held = seen_stops.get((trip_id, stop.sequence))
             status, reported, received_at = _status(seen, held, looked)
-            rows.append(
+            trip_rows.append(
                 Row(
                     network=network,
                     service_day=day,
@@ -149,7 +157,18 @@ def close(schedule: Schedule, store: Store, network: str, day: date, file: str) 
                 )
             )
 
+        rows.extend(_echoes(trip_rows))
+
     return Closed(rows=rows, added=len(set(seen_trips) - set(planned)))
+
+
+def _echoes(rows: list[Row]) -> list[Row]:
+    """Mark a trip's measures as an echo when every one of them is exactly the schedule."""
+    delays = [r.delay for r in rows if r.status == "measured" and r.delay is not None]
+    if not delays or any(delays):
+        return rows
+
+    return [replace(r, status="echo") if r.status == "measured" else r for r in rows]
 
 
 def _scheduled(schedule: Schedule, day: date, stop: StopTime, first: bool) -> int | None:
@@ -171,7 +190,11 @@ def _status(
         if stop.behind is not None:
             return "measured", stop.behind, stop.behind_at
 
-        if stop.ahead is not None:
+        if (
+            stop.ahead is not None
+            and stop.ahead_at is not None
+            and stop.ahead - stop.ahead_at <= FRESH
+        ):
             return "measured", stop.ahead, stop.ahead_at
 
     if not watched:

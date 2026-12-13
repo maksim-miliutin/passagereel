@@ -14,6 +14,11 @@ GAP = 300
 # A feed whose own timestamp is this many seconds old when read says nothing new.
 STALE = 300
 
+# A prediction counts as a measure only if the feed gave it at most this many
+# seconds before the moment it predicts. A stop that drops out of the feed long
+# before its time says nothing about when the vehicle really came.
+FRESH = 120
+
 # A trip the feed gives no service day for is placed on the day whose schedule has
 # it running within this many seconds of the moment the feed was read.
 SLACK = 2 * 3600

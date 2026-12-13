@@ -20,7 +20,7 @@ from typing import Any
 
 import duckdb
 
-from passagereel.method import EARLY, GAP, LATE
+from passagereel.method import EARLY, FRESH, GAP, LATE
 from passagereel.networks import NETWORKS, Network
 from passagereel.schedule import ScheduleError, stop_names
 
@@ -43,7 +43,7 @@ METRICS = f"""
     count(*) FILTER (WHERE status = 'measured' AND delay > {LATE}) AS late,
     count(*) FILTER (WHERE status = 'canceled') AS canceled,
     count(*) FILTER (WHERE status = 'skipped') AS skipped,
-    count(*) FILTER (WHERE status IN ('no_data', 'unseen')) AS missing,
+    count(*) FILTER (WHERE status IN ('no_data', 'unseen', 'echo')) AS missing,
     round(median(delay) FILTER (WHERE status = 'measured'))::INTEGER AS median_delay
 """
 
@@ -65,6 +65,8 @@ FROM day WHERE service_day BETWEEN ? AND ? AND {COUNTED}
 GROUP BY route_id
 """
 
+# A trip is seen when the feed said something of its own about it: one the feed
+# only echoed from the schedule is not.
 TRIPS = """
 WITH trips AS (
     SELECT
@@ -166,7 +168,13 @@ def summarize(data: Path, network: Network, now: int) -> Path | None:
         "first_day": first.isoformat(),
         "last_day": last.isoformat(),
         "days": days,
-        "method": {"early": EARLY, "late": LATE, "gap": GAP, "delay_edges": list(EDGES)},
+        "method": {
+            "early": EARLY,
+            "late": LATE,
+            "gap": GAP,
+            "fresh": FRESH,
+            "delay_edges": list(EDGES),
+        },
         "periods": {
             p: {"from": s.isoformat(), "to": e.isoformat()} for p, (s, e) in periods.items()
         },
