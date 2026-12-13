@@ -1,0 +1,9 @@
+[Unit]
+Description=PassageRéel: run the nightly closing every morning
+
+[Timer]
+OnCalendar=*-*-* 05:30:00 Europe/Paris
+Persistent=true
+
+[Install]
+WantedBy=timers.target

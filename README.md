@@ -52,6 +52,24 @@ Chaque nuit, `passagereel.nightly` fait les deux à la suite : il ferme les jour
 
     .venv/bin/python -m passagereel.nightly --data data
 
+## Installer sur un serveur
+
+Pour un serveur Linux avec systemd et Python 3.12 ou plus récent (Ubuntu 24.04, Debian 13). Le collecteur tourne sans fin ; la fermeture des journées passe chaque matin à 5 h 30, heure de Paris. Les données vont dans `/var/lib/passagereel`.
+
+    sudo useradd --system --create-home --home-dir /var/lib/passagereel passagereel
+    sudo git clone https://github.com/maksim-miliutin/passagereel.git /opt/passagereel
+    sudo python3 -m venv /opt/passagereel/.venv
+    sudo /opt/passagereel/.venv/bin/pip install /opt/passagereel
+    sudo cp /opt/passagereel/deploy/passagereel-* /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now passagereel-collect.service passagereel-nightly.timer
+
+Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
+
+    sudo git -C /opt/passagereel pull
+    sudo /opt/passagereel/.venv/bin/pip install /opt/passagereel
+    sudo systemctl restart passagereel-collect.service
+
 ## Réseaux suivis
 
 | Réseau | Licence | Source |
