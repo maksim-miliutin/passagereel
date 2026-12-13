@@ -48,6 +48,10 @@ Une fois par nuit, `passagereel.days` écrit chaque journée terminée dans un f
 
     .venv/bin/python -m passagereel.summary --data data
 
+Chaque nuit, `passagereel.nightly` fait les deux à la suite : il ferme les journées terminées, puis récrit les chiffres.
+
+    .venv/bin/python -m passagereel.nightly --data data
+
 ## Réseaux suivis
 
 | Réseau | Licence | Source |
