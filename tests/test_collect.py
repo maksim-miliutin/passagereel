@@ -1,5 +1,7 @@
+import json
 import urllib.error
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from passagereel.networks import Network
 from passagereel.store import Store
 
 NET = Network("test", "Test", "https://x.test/gtfs.zip", "https://x.test/rt", "LO 2.0", "")
+COPY = "https://copies.test/81995.20261211.zip"
 START = float(moment(2026, 12, 11, 7, 0))
 
 
@@ -39,6 +42,10 @@ class Fake:
         self.now = START
         self.schedules: list[bytes | Exception] = [write_gtfs(tmp_path, GTFS).read_bytes()]
         self.feeds: list[bytes | Exception] = []
+        # What transport.data.gouv.fr answers: the list of copies, then a copy itself.
+        self.copies: list[bytes | Exception] = [b"{}"]
+        self.copy: bytes = b""
+        self.asked: list[str] = []
 
     def clock(self) -> float:
         return self.now
@@ -47,10 +54,15 @@ class Fake:
         self.now += seconds
 
     def get(self, url: str) -> bytes:
+        self.asked.append(url)
+        if url.startswith("https://transport.data.gouv.fr/"):
+            return _next(self.copies)
+
         return _next(self.feeds)
 
     def download(self, url: str, path: Path) -> object:
-        path.write_bytes(_next(self.schedules))
+        self.asked.append(url)
+        path.write_bytes(self.copy if url == COPY else _next(self.schedules))
 
         return {}
 
@@ -166,3 +178,67 @@ def test_a_failed_read_and_a_differential_feed_are_not_watched(
     collector(fake, store, tmp_path / "data").run(until=START + 90, sleep=fake.sleep)
 
     assert store.watched("test", 0, 2**40) == [int(START) + 60]
+
+
+def test_a_schedule_the_network_will_not_send_is_taken_from_its_copy(
+    fake: Fake, store: Store, tmp_path: Path
+) -> None:
+    mirrored = replace(NET, dataset="665fe73f1da7949369f23bb5", resource=81995)
+    history = [
+        {
+            "resource_id": 81995,
+            "payload": {"download_datetime": "2026-12-11T06:17:19Z", "permanent_url": COPY},
+        }
+    ]
+    fake.copies = [json.dumps({"history": history}).encode()]
+    fake.copy = write_gtfs(tmp_path, GTFS).read_bytes()
+    fake.schedules = [TimeoutError("still reading after 300 s")]
+    fake.feeds = [feed(60)]
+    running = Collector(
+        [mirrored], tmp_path / "data", store, Web(fake.get, fake.download), clock=fake.clock
+    )
+
+    running.run(until=START + 1, sleep=fake.sleep)
+
+    assert COPY in fake.asked
+    assert store.watched("test", 0, 2**40) == [int(START)]
+    assert len(list((tmp_path / "data" / "test" / "schedules").iterdir())) == 1
+
+
+def test_without_a_copy_either_the_schedule_is_tried_again_later(
+    fake: Fake, store: Store, tmp_path: Path
+) -> None:
+    mirrored = replace(NET, dataset="665fe73f1da7949369f23bb5", resource=81995)
+    fake.schedules = [urllib.error.URLError("down")]
+    fake.copies = [b'{"history": []}']
+    running = Collector(
+        [mirrored], tmp_path / "data", store, Web(fake.get, fake.download), clock=fake.clock
+    )
+
+    running.run(until=START + 1, sleep=fake.sleep)
+
+    assert running.watches[0].schedule is None
+    assert running.watches[0].check_at == START + SCHEDULE_RETRY
+    assert COPY not in fake.asked
+
+
+def test_each_network_is_read_at_its_own_interval_unless_one_is_forced(
+    fake: Fake, store: Store, tmp_path: Path
+) -> None:
+    slow = replace(NET, id="slow", interval=60)
+    fake.feeds = [feed(60)]
+    web = Web(fake.get, fake.download)
+
+    Collector([NET, slow], tmp_path / "a", store, web, clock=fake.clock).run(
+        until=START + 120, sleep=fake.sleep
+    )
+    assert len(store.watched("test", 0, 2**40)) == 4
+    assert len(store.watched("slow", 0, 2**40)) == 2
+
+    fake.now = START
+    other = Store(tmp_path / "b.sqlite")
+    forced = Collector([slow], tmp_path / "b", other, web, interval=30, clock=fake.clock)
+    forced.run(until=START + 120, sleep=fake.sleep)
+    polls = other.watched("slow", 0, 2**40)
+    other.close()
+    assert len(polls) == 4

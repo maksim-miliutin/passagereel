@@ -24,17 +24,17 @@ Linux et macOS :
     .venv/bin/python -m pip install -e .
     .venv/bin/python -m passagereel.probe --hours 3
 
-Par défaut, la sonde lit le réseau ilévia (Lille) toutes les 30 secondes ; `--network tbm` ou `--network zou-express` choisit un autre réseau suivi. Le rapport s'écrit dans `probe-out/<réseau>/report.json` au fil de l'eau ; Ctrl+C arrête la sonde et écrit le rapport final.
+Par défaut, la sonde lit le réseau ilévia (Lille) toutes les 30 secondes ; `--network tbm` ou `--network zou-express` choisit un autre réseau suivi, lu à son propre rythme, et `--interval` impose un autre nombre de secondes. Le rapport s'écrit dans `probe-out/<réseau>/report.json` au fil de l'eau ; Ctrl+C arrête la sonde et écrit le rapport final.
 
 Pour un réseau qui n'est pas dans la liste : `--schedule <adresse du GTFS> --feed <adresse du GTFS-RT>`.
 
 ## Collecter
 
-Le collecteur lit le flux de chaque réseau suivi toutes les 30 secondes, sans s'arrêter, et garde ce qu'il dit dans `data/live.sqlite`. Les horaires de chaque réseau sont téléchargés une fois par jour, et chaque version est gardée dans `data/<réseau>/schedules/` : une journée se relit toujours avec les horaires qui étaient en vigueur. Certains flux rattachent une course au jour d'avant en donnant les heures du jour même : quand une heure du flux tombe à plus de douze heures de l'horaire du jour indiqué, la course passe au jour d'avant ou d'après si elle y circule et que ses heures y correspondent, sinon elle est écartée.
+Le collecteur lit le flux de chaque réseau suivi toutes les 30 secondes (60 pour ZOU! Express, dont le flux ne change qu'une fois par minute), sans s'arrêter, et garde ce qu'il dit dans `data/live.sqlite`. Les horaires de chaque réseau sont téléchargés une fois par jour, et chaque version est gardée dans `data/<réseau>/schedules/` : une journée se relit toujours avec les horaires qui étaient en vigueur. Si le serveur du réseau ne livre pas le fichier, ou le livre trop lentement (plus de cinq minutes), les horaires sont pris dans la dernière copie qu'en garde transport.data.gouv.fr. Certains flux rattachent une course au jour d'avant en donnant les heures du jour même : quand une heure du flux tombe à plus de douze heures de l'horaire du jour indiqué, la course passe au jour d'avant ou d'après si elle y circule et que ses heures y correspondent, sinon elle est écartée.
 
     .venv/bin/python -m passagereel.collect --data data
 
-`--network ilevia` limite la collecte à un réseau ; `--verbose` note chaque lecture du flux.
+`--network ilevia` limite la collecte à un réseau ; `--interval 30` impose le même rythme à tous ; `--verbose` note chaque lecture du flux.
 
 ## Fermer les journées
 

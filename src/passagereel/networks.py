@@ -11,6 +11,11 @@ class Network:
     feed: str  # GTFS-RT trip updates
     licence: str
     source: str  # the page that publishes both files and names the licence
+    # Where transport.data.gouv.fr keeps copies of the schedule: the data.gouv.fr id
+    # of the dataset and the number of the schedule among its resources.
+    dataset: str | None = None
+    resource: int | None = None
+    interval: int = 30  # seconds between two reads of the feed
 
 
 # The Bordeaux key is not a secret: the publisher prints it on the dataset page
@@ -23,6 +28,8 @@ NETWORKS = (
         feed="https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt",
         licence="Licence Ouverte 2.0",
         source="https://transport.data.gouv.fr/datasets/ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs",
+        dataset="665fe73f1da7949369f23bb5",
+        resource=81995,
     ),
     Network(
         id="tbm",
@@ -31,6 +38,8 @@ NETWORKS = (
         feed="https://bdx.mecatran.com/utw/ws/gtfsfeed/realtime/bordeaux?apiKey=opendata-bordeaux-metropole-flux-gtfs-rt",
         licence="Licence Ouverte 1.0",
         source="https://transport.data.gouv.fr/datasets/offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite",
+        dataset="67f5bad303325228295b7dff",
+        resource=83024,
     ),
     Network(
         id="zou-express",
@@ -39,6 +48,10 @@ NETWORKS = (
         feed="https://proxy-data.zou.maregionsud.fr/GTFS-RT/GTFS-RT_trips_ZOU_express.pb",
         licence="Licence Ouverte 2.0",
         source="https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3",
+        dataset="668d0a08a847603d391cbed7",
+        resource=82285,
+        # The feed changes once a minute: reading it more often fetches the same file.
+        interval=60,
     ),
 )
 

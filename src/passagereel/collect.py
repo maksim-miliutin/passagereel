@@ -4,7 +4,8 @@
 
 Each network's schedule is fetched once a day and every distinct version is kept,
 since trip ids can change from one version to the next and a closed day has to
-be read against the schedule it was collected with.
+be read against the schedule it was collected with. When the network's own server
+does not deliver it, the newest copy transport.data.gouv.fr keeps is used instead.
 """
 
 import argparse
@@ -22,7 +23,7 @@ from passagereel.match import readings
 from passagereel.networks import NETWORKS, Network, network
 from passagereel.schedule import Schedule, ScheduleError, load
 from passagereel.store import Store
-from passagereel.web import FETCH_ERRORS, download, get, reason
+from passagereel.web import FETCH_ERRORS, download, get, latest_copy, reason
 
 log = logging.getLogger("passagereel.collect")
 
@@ -60,7 +61,7 @@ class Collector:
         store: Store,
         web: Web,
         *,
-        interval: int = 30,
+        interval: int | None = None,  # seconds between polls, instead of each network's own
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.watches = [Watch(n) for n in networks]
@@ -90,9 +91,10 @@ class Collector:
             if now >= watch.poll_at:
                 # Keep to the beat, unless the collector has fallen behind it: then
                 # start a new beat rather than firing every missed poll at once.
-                watch.poll_at += self.interval
+                interval = self.interval or watch.network.interval
+                watch.poll_at += interval
                 if watch.poll_at <= now:
-                    watch.poll_at = now + self.interval
+                    watch.poll_at = now + interval
 
                 self._poll(watch)
 
@@ -113,8 +115,9 @@ class Collector:
             self.web.download(watch.network.schedule, fresh)
         except FETCH_ERRORS as error:
             log.warning("%s: schedule not fetched: %s", watch.network.id, reason(error))
-            watch.check_at = now + SCHEDULE_RETRY
-            return
+            if not self._fetch_copy(watch.network, fresh):
+                watch.check_at = now + SCHEDULE_RETRY
+                return
 
         with fresh.open("rb") as file:
             name = hashlib.file_digest(file, "sha256").hexdigest()[:16] + ".zip"
@@ -135,6 +138,25 @@ class Collector:
         watch.file = previous
         if not known:
             target.unlink()
+
+    def _fetch_copy(self, network: Network, fresh: Path) -> bool:
+        if network.dataset is None or network.resource is None:
+            return False
+
+        try:
+            url = latest_copy(network.dataset, network.resource, self.web.get)
+            if url is None:
+                log.warning("%s: transport.data.gouv.fr lists no copy of the schedule", network.id)
+                return False
+
+            self.web.download(url, fresh)
+        except FETCH_ERRORS as error:
+            log.warning("%s: no copy of the schedule fetched: %s", network.id, reason(error))
+            return False
+
+        log.info("%s: schedule taken from the copy at %s", network.id, url)
+
+        return True
 
     def _load(self, watch: Watch) -> bool:
         assert watch.file is not None
@@ -213,10 +235,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=[n.id for n in NETWORKS],
         help="a network to follow; every one when left out",
     )
-    parser.add_argument("--interval", type=int, default=30, help="seconds between polls")
+    parser.add_argument(
+        "--interval", type=int, help="seconds between polls, instead of each network's own"
+    )
     parser.add_argument("--verbose", action="store_true", help="log every poll")
     args = parser.parse_args(argv)
-    if args.interval < 10:
+    if args.interval is not None and args.interval < 10:
         parser.error("polling more often than every 10 s only loads the servers")
 
     logging.basicConfig(
