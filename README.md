@@ -94,6 +94,8 @@ Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans ser
 
 Les arrêts proches d'une adresse se calculent dans le navigateur, à partir de `stops.json` : les arrêts à moins de 500 m à vol d'oiseau, du plus proche au plus loin, les poteaux d'un même nom à moins de 300 m l'un de l'autre comptant pour un seul arrêt. Chaque ligne n'est donnée qu'une fois, avec son arrêt le plus proche et les sens qui s'y arrêtent. Les distances sont des distances sur la carte, pas des trajets à pied : le site ne les change pas en minutes de marche qu'il ne peut pas vérifier.
 
+L'adresse tapée est cherchée par le service de géocodage de la Géoplateforme de l'IGN (`data.geopf.fr/geocodage`, adresses de la Base Adresse Nationale, Licence Ouverte 2.0), orienté vers le milieu du réseau choisi. C'est la seule requête que le site envoie ailleurs que vers ses propres fichiers, et elle ne contient que le texte tapé. Rien n'est demandé avant trois lettres, et le service limite chaque adresse IP à 50 requêtes par seconde.
+
 Il faut Node.js 24 (voir `site/.nvmrc`).
 
 La publication passe par GitHub Pages (`.github/workflows/pages.yml`) : à chaque changement sur `main`, chaque matin après la nuit du serveur, et à la demande depuis l'onglet Actions. Elle reconstruit le site avec les chiffres du moment. À activer une fois : Settings, Pages, Source « GitHub Actions ». Sur un dépôt privé, GitHub Pages demande un abonnement payant. GitHub peut suspendre les tâches planifiées d'un dépôt resté longtemps sans activité ; un lancement à la main les remet en route.
