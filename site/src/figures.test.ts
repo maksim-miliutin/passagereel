@@ -12,6 +12,8 @@ import {
 	formatShare,
 	loadLine,
 	loadNetwork,
+	loadNetworks,
+	loadStops,
 	measuredShare,
 	onTimeShare,
 	share,
@@ -139,5 +141,31 @@ describe("loading", () =>
 		const wrong = loadNetwork("ilevia", async () => answer(200, "[]"));
 
 		await expect(wrong).rejects.toThrow("not a network file");
+	});
+
+	test("the network list and a network's stops come from their own files", async () =>
+	{
+		const asked: string[] = [];
+		const get = async (path: string): Promise<Response> =>
+		{
+			asked.push(path);
+
+			return answer(200, path.endsWith("networks.json")
+				? JSON.stringify({ networks: [{ id: "ilevia", name: "ilévia", place: "Lille" }] })
+				: JSON.stringify({ lines: {}, stops: [], unplaced: 0 }));
+		};
+
+		expect((await loadNetworks(get))[0]?.place).toBe("Lille");
+		expect((await loadStops("ilevia", get)).stops).toEqual([]);
+		expect(asked).toEqual(["data/networks.json", "data/ilevia/stops.json"]);
+	});
+
+	test("a stops file of the wrong shape is refused", async () =>
+	{
+		await expect(loadStops("ilevia", async () => answer(200, "{}"))).rejects.toThrow("not a stops file");
+		await expect(loadStops("ilevia", async () => answer(200, '{"lines": {}}'))).rejects.toThrow("not a stops file");
+		await expect(loadStops("ilevia", async () => answer(200, '{"stops": []}'))).rejects.toThrow("not a stops file");
+		await expect(loadNetworks(async () => answer(200, "{}"))).rejects.toThrow("not a network list");
+		await expect(loadNetworks(async () => answer(200, "null"))).rejects.toThrow("not a network list");
 	});
 });
