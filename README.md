@@ -88,7 +88,7 @@ Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
 
 ## Site
 
-Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans serveur. Il lit les chiffres de `data/<réseau>/`, que la publication copie depuis la branche `figures`. Pour l'essayer avec des chiffres locaux, copier `data/site/` vers `site/public/data/`.
+Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans serveur. Il lit les chiffres de `data/<réseau>/`, que la publication copie depuis la branche `figures` avec `deploy/fetch-figures.sh` : seuls les fichiers JSON sont gardés, et tant que la branche n'existe pas, le site part sans chiffres. Si la branche existe mais ne peut pas être lue, la publication s'arrête plutôt que de remplacer le site par un site vide. Pour l'essayer avec des chiffres locaux, copier `data/site/` vers `site/public/data/`.
 
 Il faut Node.js 24 (voir `site/.nvmrc`).
 
