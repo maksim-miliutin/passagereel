@@ -115,6 +115,20 @@ export function nearLines(near: NearStop[]): LineNearby[]
 	return [...found.values()].map((known) => known.line).sort((a, b) => a.distance - b.distance || routes.compare(a.route, b.route));
 }
 
+// The middle of a network's stops, to point the address search at the right town.
+export function centre(stops: Stops): Point | null
+{
+	if (stops.stops.length === 0)
+	{
+		return null;
+	}
+
+	const lat = stops.stops.reduce((sum, stop) => sum + stop.lat, 0) / stops.stops.length;
+	const lon = stops.stops.reduce((sum, stop) => sum + stop.lon, 0) / stops.stops.length;
+
+	return { lat, lon };
+}
+
 export function formatDistance(away: number): string
 {
 	// Tens of metres: a position from an address is no finer than that.

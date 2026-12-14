@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { PlacedStop, Stops } from "./figures";
-import { RADIUS, distance, formatDistance, nearLines, nearStops } from "./nearby";
+import { RADIUS, centre, distance, formatDistance, nearLines, nearStops } from "./nearby";
 
 // A made-up town: a thousandth of a degree is about 111 m north and 71 m east here.
 const HOME = { lat: 50, lon: 3 };
@@ -128,6 +128,19 @@ describe("lines near a place", () =>
 
 		expect(c3?.stop).toBe("Ouest");
 		expect(c3?.directions).toEqual([{ direction: 0, to: "Gare" }]);
+	});
+});
+
+describe("middle of a network", () =>
+{
+	test("is the average of its stops, and there is none without stops", () =>
+	{
+		const two = { ...STOPS, stops: [pole("A", "A", 0, 0, []), pole("B", "B", 200, 100, [])] };
+
+		const middle = centre(two);
+
+		expect(Math.round(distance(middle!, pole("C", "C", 100, 50, [])))).toBe(0);
+		expect(centre({ ...STOPS, stops: [] })).toBeNull();
 	});
 });
 
