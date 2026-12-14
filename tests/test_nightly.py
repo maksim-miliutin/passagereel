@@ -34,7 +34,9 @@ def test_a_night_closes_the_finished_day_and_writes_the_figures(tmp_path: Path) 
     assert [p.relative_to(data).as_posix() for p in written] == [
         "days/net/2026/2026-12-11.parquet",
         "site/net/network.json",
+        "site/networks.json",
     ]
+    assert (data / "site" / "net" / "stops.json").is_file()
 
 
 def test_a_night_with_nothing_finished_writes_nothing(tmp_path: Path) -> None:

@@ -16,6 +16,7 @@ class Network:
     dataset: str | None = None
     resource: int | None = None
     interval: int = 30  # seconds between two reads of the feed
+    place: str = ""  # the city or region people know the network by
 
 
 # The Bordeaux key is not a secret: the publisher prints it on the dataset page
@@ -30,6 +31,7 @@ NETWORKS = (
         source="https://transport.data.gouv.fr/datasets/ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs",
         dataset="665fe73f1da7949369f23bb5",
         resource=81995,
+        place="Lille",
     ),
     Network(
         id="tbm",
@@ -40,6 +42,7 @@ NETWORKS = (
         source="https://transport.data.gouv.fr/datasets/offres-de-services-bus-tram-et-scolaire-au-format-gtfs-netex-gtfs-rt-siri-lite",
         dataset="67f5bad303325228295b7dff",
         resource=83024,
+        place="Bordeaux",
     ),
     Network(
         id="zou-express",
@@ -52,6 +55,7 @@ NETWORKS = (
         resource=82285,
         # The feed changes once a minute: reading it more often fetches the same file.
         interval=60,
+        place="Région Sud",
     ),
 )
 

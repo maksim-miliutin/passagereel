@@ -3,7 +3,10 @@
     python -m passagereel.summary --data data
 
 Writes data/site/<network>/network.json, with every line, and one file per line in
-data/site/<network>/lines/, by direction, stop, type of day and hour. Every figure
+data/site/<network>/lines/, by direction, stop, type of day and hour. Beside them,
+stops.json says where each stop is and which lines stop there, so the site can find
+the stops near someone without asking a server, and data/site/networks.json lists
+the networks that have figures. Every figure
 is a count, so the site can always say how many passages a share rests on.
 """
 
@@ -22,7 +25,7 @@ import duckdb
 
 from passagereel.method import EARLY, FRESH, GAP, LATE
 from passagereel.networks import NETWORKS, Network
-from passagereel.schedule import ScheduleError, stop_names
+from passagereel.schedule import Place, ScheduleError, stop_places
 
 log = logging.getLogger("passagereel.summary")
 
@@ -131,7 +134,8 @@ def summarize(data: Path, network: Network, now: int) -> Path | None:
         for period, (start, end) in periods.items():
             _fill(db, lines, period, start, end)
 
-    names = _names(data / network.id / "schedules" / schedule)
+    places = _places(data / network.id / "schedules" / schedule)
+    names = {stop_id: place.name for stop_id, place in places.items()}
     keys = _keys(sorted(lines))
     out = data / "site" / network.id
     (out / "lines").mkdir(parents=True, exist_ok=True)
@@ -153,6 +157,8 @@ def summarize(data: Path, network: Network, now: int) -> Path | None:
                 "periods": {p: v["line"] for p, v in line["periods"].items()},
             }
         )
+
+    _write(out / "stops.json", _stops(lines, keys, places), compact=True)
 
     for stale in set((out / "lines").glob("*.json")) - {
         out / "lines" / f"{k}.json" for k in keys.values()
@@ -184,6 +190,65 @@ def summarize(data: Path, network: Network, now: int) -> Path | None:
     _write(path, summary, compact=False)
 
     return path
+
+
+def index(data: Path, networks: list[Network]) -> Path | None:
+    """Write data/site/networks.json with the networks that have figures; None if none."""
+    listed = [
+        {"id": n.id, "name": n.name, "place": n.place}
+        for n in networks
+        if (data / "site" / n.id / "network.json").is_file()
+    ]
+    if not listed:
+        return None
+
+    path = data / "site" / "networks.json"
+    _write(path, {"networks": listed}, compact=False)
+
+    return path
+
+
+def _stops(
+    lines: dict[str, dict[str, Any]], keys: dict[str, str], places: dict[str, Place]
+) -> dict[str, Any]:
+    """Where each stop is and which line, in which direction, stops there.
+
+    Each direction is named after its last stop, the way the front of a bus is.
+    A stop the schedule gives no position for cannot be found near anyone: it is
+    left out and counted, so the gap shows instead of hiding.
+    """
+    served: dict[str, list[list[object]]] = {}
+    directory: dict[str, Any] = {}
+    for route_id in sorted(lines):
+        key = keys[route_id]
+        directions = []
+        for direction in lines[route_id]["periods"]["all"]["directions"]:
+            last = places.get(direction["stops"][-1]["stop_id"])
+            directions.append(
+                {"direction": direction["direction"], "to": last.name if last else ""}
+            )
+            for stop in direction["stops"]:
+                served.setdefault(stop["stop_id"], []).append([key, direction["direction"]])
+
+        directory[key] = {"route": lines[route_id]["route"], "directions": directions}
+
+    listed = []
+    for stop_id in sorted(served):
+        place = places.get(stop_id)
+        if place is None or place.lat is None or place.lon is None:
+            continue
+
+        listed.append(
+            {
+                "id": stop_id,
+                "name": place.name,
+                "lat": round(place.lat, 6),
+                "lon": round(place.lon, 6),
+                "serves": served[stop_id],
+            }
+        )
+
+    return {"lines": directory, "stops": listed, "unplaced": len(served) - len(listed)}
 
 
 def _span(db: duckdb.DuckDBPyConnection) -> tuple[date, date, int, str]:
@@ -279,11 +344,11 @@ def _natural(text: str) -> list[object]:
     return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", text)]
 
 
-def _names(path: Path) -> dict[str, str]:
+def _places(path: Path) -> dict[str, Place]:
     try:
-        return stop_names(path)
+        return stop_places(path)
     except (ScheduleError, OSError) as error:
-        log.warning("no stop names from %s: %s", path, error)
+        log.warning("no stops from %s: %s", path, error)
         return {}
 
 
@@ -317,6 +382,8 @@ def main(argv: list[str] | None = None) -> int:
     for network in chosen:
         path = summarize(args.data, network, int(time.time()))
         log.info("%s: %s", network.id, path or "no closed day yet")
+
+    index(args.data, list(NETWORKS))
 
     return 0
 

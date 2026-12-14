@@ -4,7 +4,15 @@ from pathlib import Path
 import pytest
 from samples import GTFS, moment, write_gtfs
 
-from passagereel.schedule import ScheduleError, StopTime, load, seconds
+from passagereel.schedule import (
+    Place,
+    ScheduleError,
+    StopTime,
+    load,
+    seconds,
+    stop_names,
+    stop_places,
+)
 
 # Friday 11 December 2026, 10:00 to 12:00 in Paris.
 START = moment(2026, 12, 11, 9, 0)
@@ -126,3 +134,25 @@ def test_a_malformed_time_is_refused(text: str) -> None:
 def test_a_single_digit_hour_and_an_empty_time_are_read() -> None:
     assert seconds("7:05:00") == 7 * 3600 + 5 * 60
     assert seconds(" ") is None
+
+
+def test_a_stop_keeps_its_position_and_a_doubtful_one_is_dropped(tmp_path: Path) -> None:
+    stops = (
+        "stop_id,stop_name,stop_lat,stop_lon\n"
+        "S1,Mairie,50.6369,3.0634\n"
+        "S2,Nulle part,0,0\n"
+        "S3,Illisible,abc,3.0\n"
+        "S4,Hors carte,91,3.0\n"
+        "S5,Sans position,,\n"
+    )
+    path = write_gtfs(tmp_path, GTFS | {"stops.txt": stops})
+
+    places = stop_places(path)
+
+    assert places["S1"] == Place("Mairie", 50.6369, 3.0634)
+    assert [places[s].lat for s in ("S2", "S3", "S4", "S5")] == [None] * 4
+    assert stop_names(path)["S5"] == "Sans position"
+
+
+def test_a_schedule_without_stops_has_no_places(tmp_path: Path) -> None:
+    assert stop_places(write_gtfs(tmp_path, GTFS)) == {}

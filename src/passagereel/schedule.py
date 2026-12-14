@@ -177,8 +177,25 @@ def load(path: Path, start: int, end: int) -> Schedule:
     return schedule
 
 
+@dataclass(frozen=True, slots=True)
+class Place:
+    name: str
+    lat: float | None  # None when stops.txt gives no usable position
+    lon: float | None
+
+
 def stop_names(path: Path) -> dict[str, str]:
     """Stop names from a GTFS zip, by stop id; empty when it has no stops.txt."""
+    return {stop_id: place.name for stop_id, place in stop_places(path).items()}
+
+
+def stop_places(path: Path) -> dict[str, Place]:
+    """Stop names and positions from a GTFS zip, by stop id; empty without stops.txt.
+
+    A position that is missing, unreadable, out of range or at 0, 0 (a common
+    stand-in for "unknown") is left out rather than guessed: a stop put in the
+    wrong place would send someone to the wrong street.
+    """
     try:
         archive = zipfile.ZipFile(path)
     except zipfile.BadZipFile as error:
@@ -189,11 +206,27 @@ def stop_names(path: Path) -> dict[str, str]:
         if "stops.txt" not in members:
             return {}
 
-        return {
-            row["stop_id"]: row.get("stop_name", "")
-            for row in _rows(archive, members["stops.txt"])
-            if row.get("stop_id")
-        }
+        places: dict[str, Place] = {}
+        for row in _rows(archive, members["stops.txt"]):
+            if not row.get("stop_id"):
+                continue
+
+            lat, lon = _position(row.get("stop_lat", ""), row.get("stop_lon", ""))
+            places[row["stop_id"]] = Place(row.get("stop_name", ""), lat, lon)
+
+        return places
+
+
+def _position(lat: str, lon: str) -> tuple[float | None, float | None]:
+    try:
+        y, x = float(lat), float(lon)
+    except ValueError:
+        return None, None
+
+    if not (-90 <= y <= 90 and -180 <= x <= 180) or (y == 0 and x == 0):
+        return None, None
+
+    return y, x
 
 
 def _read(archive: zipfile.ZipFile, members: dict[str, str], path: Path) -> Schedule:

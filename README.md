@@ -46,6 +46,8 @@ Une fois par nuit, `passagereel.days` écrit chaque journée terminée dans un f
 
 `passagereel.summary` lit toutes les journées fermées d'un réseau et écrit ce que le site affichera, dans `data/site/<réseau>/` : `network.json` avec chaque ligne, puis un fichier par ligne avec chaque sens, chaque arrêt, chaque type de jour (semaine, samedi, dimanche et jours fériés) et chaque heure, sur les 30 derniers jours et depuis le début de la collecte. Ce ne sont que des comptes : passages prévus, mesurés, à l'heure (pas plus d'une minute d'avance ni plus de cinq minutes de retard), en avance, en retard, supprimés, sans données (dont les courses `echo`). Un arrêt prévu pendant que le collecteur ne lisait pas le flux n'entre dans aucun compte.
 
+À côté, `stops.json` dit où se trouve chaque arrêt (d'après `stops.txt` de l'horaire) et quelles lignes s'y arrêtent, dans quel sens, chaque sens portant le nom de son terminus. C'est ce qui permet au site de trouver les arrêts proches d'une adresse sans rien demander à un serveur. Un arrêt sans position fiable (absente, illisible, hors des bornes ou à 0, 0) n'y figure pas : il est compté dans `unplaced` plutôt que placé au hasard. Enfin `data/site/networks.json` liste les réseaux qui ont des chiffres, avec la ville ou la région sous laquelle on les connaît.
+
     .venv/bin/python -m passagereel.summary --data data
 
 Chaque nuit, `passagereel.nightly` fait les deux à la suite : il ferme les journées terminées, puis récrit les chiffres.
@@ -91,6 +93,8 @@ Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
 Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans serveur. Il lit les chiffres de `data/<réseau>/`, que la publication copie depuis la branche `figures` avec `deploy/fetch-figures.sh` : seuls les fichiers JSON sont gardés, et tant que la branche n'existe pas, le site part sans chiffres. Si la branche existe mais ne peut pas être lue, la publication s'arrête plutôt que de remplacer le site par un site vide. Pour l'essayer avec des chiffres locaux, copier `data/site/` vers `site/public/data/`.
 
 Il faut Node.js 24 (voir `site/.nvmrc`).
+
+La publication passe par GitHub Pages (`.github/workflows/pages.yml`) : à chaque changement sur `main`, chaque matin après la nuit du serveur, et à la demande depuis l'onglet Actions. Elle reconstruit le site avec les chiffres du moment. À activer une fois : Settings, Pages, Source « GitHub Actions ». Sur un dépôt privé, GitHub Pages demande un abonnement payant. GitHub peut suspendre les tâches planifiées d'un dépôt resté longtemps sans activité ; un lancement à la main les remet en route.
 
     cd site
     npm ci
