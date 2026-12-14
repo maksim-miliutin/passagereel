@@ -92,6 +92,8 @@ Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
 
 Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans serveur. Il lit les chiffres de `data/<réseau>/`, que la publication copie depuis la branche `figures` avec `deploy/fetch-figures.sh` : seuls les fichiers JSON sont gardés, et tant que la branche n'existe pas, le site part sans chiffres. Si la branche existe mais ne peut pas être lue, la publication s'arrête plutôt que de remplacer le site par un site vide. Pour l'essayer avec des chiffres locaux, copier `data/site/` vers `site/public/data/`.
 
+Les arrêts proches d'une adresse se calculent dans le navigateur, à partir de `stops.json` : les arrêts à moins de 500 m à vol d'oiseau, du plus proche au plus loin, les poteaux d'un même nom à moins de 300 m l'un de l'autre comptant pour un seul arrêt. Chaque ligne n'est donnée qu'une fois, avec son arrêt le plus proche et les sens qui s'y arrêtent. Les distances sont des distances sur la carte, pas des trajets à pied : le site ne les change pas en minutes de marche qu'il ne peut pas vérifier.
+
 Il faut Node.js 24 (voir `site/.nvmrc`).
 
 La publication passe par GitHub Pages (`.github/workflows/pages.yml`) : à chaque changement sur `main`, chaque matin après la nuit du serveur, et à la demande depuis l'onglet Actions. Elle reconstruit le site avec les chiffres du moment. À activer une fois : Settings, Pages, Source « GitHub Actions ». Sur un dépôt privé, GitHub Pages demande un abonnement payant. GitHub peut suspendre les tâches planifiées d'un dépôt resté longtemps sans activité ; un lancement à la main les remet en route.

@@ -77,6 +77,33 @@ export type Line = {
 	periods: Partial<Record<PeriodKey, LinePeriod>>;
 };
 
+// One network the site can show, as data/networks.json lists it.
+export type NetworkListing = {
+	id: string;
+	name: string;
+	place: string; // the city or region people choose it by
+};
+
+// One stop and the lines that stop there, each as [line key, direction].
+export type PlacedStop = {
+	id: string;
+	name: string;
+	lat: number;
+	lon: number;
+	serves: [string, number | null][];
+};
+
+export type StopLine = {
+	route: string;
+	directions: { direction: number | null; to: string }[]; // "to" is the last stop
+};
+
+export type Stops = {
+	lines: Record<string, StopLine>; // by line key
+	stops: PlacedStop[];
+	unplaced: number; // stops the schedule gives no usable position for
+};
+
 export type Share = {
 	part: number;
 	whole: number;
@@ -119,6 +146,30 @@ export async function loadLine(network: string, key: string, get: Fetch = fetch)
 	}
 
 	return line as Line;
+}
+
+export async function loadNetworks(get: Fetch = fetch): Promise<NetworkListing[]>
+{
+	const path = "data/networks.json";
+	const listing = await load(path, get);
+	if (!isObject(listing) || !Array.isArray(listing.networks))
+	{
+		throw new FiguresError(path, null, "not a network list");
+	}
+
+	return listing.networks as NetworkListing[];
+}
+
+export async function loadStops(network: string, get: Fetch = fetch): Promise<Stops>
+{
+	const path = `data/${network}/stops.json`;
+	const stops = await load(path, get);
+	if (!isObject(stops) || !Array.isArray(stops.stops) || !isObject(stops.lines))
+	{
+		throw new FiguresError(path, null, "not a stops file");
+	}
+
+	return stops as Stops;
 }
 
 export function share(part: number, whole: number): Share
