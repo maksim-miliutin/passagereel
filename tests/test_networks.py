@@ -24,3 +24,10 @@ def test_a_network_is_found_by_its_id() -> None:
 def test_an_unknown_network_names_the_known_ones() -> None:
     with pytest.raises(KeyError, match="ilevia"):
         network("lyon")
+
+
+def test_every_network_names_where_its_schedule_copies_are_and_a_fair_interval() -> None:
+    for n in NETWORKS:
+        assert n.dataset is not None and re.fullmatch(r"[0-9a-f]{24}", n.dataset), n.id
+        assert n.resource is not None and n.resource > 0, n.id
+        assert 10 <= n.interval <= 120, n.id

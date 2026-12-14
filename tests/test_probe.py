@@ -8,7 +8,7 @@ from google.transit import gtfs_realtime_pb2
 from samples import GTFS, moment, write_gtfs
 
 from passagereel.feed import Event, Passage, Snapshot, TripReport
-from passagereel.probe import Plan, Tally, watch
+from passagereel.probe import Plan, Tally, main, watch
 from passagereel.schedule import Schedule, load
 
 
@@ -200,3 +200,19 @@ def test_watching_goes_on_after_failed_polls_and_writes_a_report(
     }
     assert len(list(out.glob("feed-*.pb"))) == 1
     assert len(list(out.glob("bad-*.bin"))) == 1
+
+
+@pytest.mark.parametrize(("extra", "interval"), [([], 60), (["--interval", "30"], 30)])
+def test_the_probe_reads_a_network_at_its_own_interval_unless_told(
+    tmp_path: Path, extra: list[str], interval: int
+) -> None:
+    gtfs = write_gtfs(tmp_path, GTFS)
+    empty = tmp_path / "feed.pb"
+    empty.write_bytes(b"")
+    out = tmp_path / "out"
+    argv = ["--network", "zou-express", "--schedule", gtfs.as_uri(), "--feed", empty.as_uri()]
+
+    assert main([*argv, "--hours", "0", "--out", str(out), *extra]) == 0
+
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["notes"]["interval"] == interval

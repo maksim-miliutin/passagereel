@@ -440,13 +440,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--schedule", help="GTFS zip url, instead of the network's")
     parser.add_argument("--feed", help="GTFS-RT trip updates url, instead of the network's")
     parser.add_argument("--hours", type=float, default=3.0)
-    parser.add_argument("--interval", type=int, default=30, help="seconds between polls")
+    parser.add_argument(
+        "--interval", type=int, help="seconds between polls, instead of the network's own"
+    )
     parser.add_argument("--out", type=Path, help="folder for the report, probe-out/<network>")
     args = parser.parse_args(argv)
-    if args.interval < 10:
+    if args.interval is not None and args.interval < 10:
         parser.error("polling more often than every 10 s only loads the server")
 
     chosen = network(args.network)
+    args.interval = args.interval or chosen.interval
     args.schedule = args.schedule or chosen.schedule
     args.feed = args.feed or chosen.feed
     args.out = args.out or Path("probe-out") / chosen.id
