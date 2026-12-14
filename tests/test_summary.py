@@ -11,7 +11,7 @@ from samples import GTFS, moment, write_gtfs
 from passagereel.close import Row
 from passagereel.days import day_path, write_day
 from passagereel.networks import Network
-from passagereel.summary import summarize
+from passagereel.summary import index, summarize
 
 NET = Network("net", "Réseau test", "", "", "Licence Ouverte 2.0", "https://example.org")
 LAST = date(2026, 12, 11)
@@ -52,7 +52,12 @@ def data(tmp_path: Path) -> Path:
     folder = tmp_path / "data"
     schedules = folder / "net" / "schedules"
     schedules.mkdir(parents=True)
-    stops = "stop_id,stop_name\nS1,Mairie\nS2,Gare\nS3,République\n"
+    stops = (
+        "stop_id,stop_name,stop_lat,stop_lon\n"
+        "S1,Mairie,50.636921,3.063486\n"
+        "S2,Gare,50.6372,3.0706\n"
+        "S3,République,,\n"
+    )
     shutil.move(write_gtfs(tmp_path, GTFS | {"stops.txt": stops}), schedules / "a.zip")
     write_day(
         [
@@ -166,3 +171,42 @@ def test_a_line_file_no_longer_in_the_data_is_removed(data: Path) -> None:
 def test_a_network_without_closed_days_writes_nothing(tmp_path: Path) -> None:
     assert summarize(tmp_path, NET, moment(2026, 12, 12, 4, 0)) is None
     assert not (tmp_path / "site").exists()
+
+
+def test_each_placed_stop_names_the_lines_and_directions_that_stop_there(data: Path) -> None:
+    summarize(data, NET, moment(2026, 12, 12, 4, 0))
+
+    keys = {line["route"]: line["key"] for line in site(data, "network.json")["lines"]}
+    stops = site(data, "stops.json")
+    found = {stop["id"]: stop for stop in stops["stops"]}
+    assert sorted(found) == ["S1", "S2"]
+    assert found["S1"] == {
+        "id": "S1",
+        "name": "Mairie",
+        "lat": 50.636921,
+        "lon": 3.063486,
+        "serves": sorted([[keys["2"], 0], [keys["10"], 0], [keys["C3"], 0]]),
+    }
+    assert found["S2"]["serves"] == [[keys["C3"], 0]]
+    # République has no position in the schedule: left out, and counted.
+    assert stops["unplaced"] == 1
+    assert sorted(stops["lines"]) == sorted(keys.values())
+    assert stops["lines"][keys["C3"]] == {
+        "route": "C3",
+        "directions": [{"direction": 0, "to": "République"}],
+    }
+
+
+def test_the_index_lists_only_networks_with_figures(data: Path) -> None:
+    summarize(data, NET, moment(2026, 12, 12, 4, 0))
+    other = Network("other", "Autre", "", "", "", "", place="Ailleurs")
+
+    path = index(data, [replace(NET, place="Ville-Test"), other])
+
+    assert path == data / "site" / "networks.json"
+    listed = json.loads(path.read_text(encoding="utf-8"))
+    assert listed == {"networks": [{"id": "net", "name": "Réseau test", "place": "Ville-Test"}]}
+
+
+def test_without_any_figures_there_is_no_index(tmp_path: Path) -> None:
+    assert index(tmp_path, [NET]) is None

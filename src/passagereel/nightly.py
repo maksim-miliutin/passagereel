@@ -13,7 +13,7 @@ from passagereel.days import close_finished
 from passagereel.networks import NETWORKS, Network
 from passagereel.publish import PublishError, publish
 from passagereel.store import Store
-from passagereel.summary import summarize
+from passagereel.summary import index, summarize
 
 log = logging.getLogger("passagereel.nightly")
 
@@ -30,6 +30,10 @@ def nightly(data: Path, networks: list[Network], now: int) -> list[Path]:
         path = summarize(data, network, now)
         if path is not None:
             written.append(path)
+
+    listing = index(data, networks)
+    if listing is not None:
+        written.append(listing)
 
     return written
 

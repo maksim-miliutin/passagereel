@@ -31,3 +31,10 @@ def test_every_network_names_where_its_schedule_copies_are_and_a_fair_interval()
         assert n.dataset is not None and re.fullmatch(r"[0-9a-f]{24}", n.dataset), n.id
         assert n.resource is not None and n.resource > 0, n.id
         assert 10 <= n.interval <= 120, n.id
+
+
+def test_every_network_names_the_place_people_choose_it_by() -> None:
+    places = [n.place for n in NETWORKS]
+
+    assert all(p.strip() == p and p for p in places)
+    assert len(places) == len(set(places))
