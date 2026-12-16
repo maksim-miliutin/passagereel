@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import type { Paint } from "./figures";
-import { Icon, type IconName } from "./icons";
+import { Icon, type IconName, Mark } from "./icons";
 import { badge } from "./paint";
 
 export const SOURCE = "https://github.com/maksim-miliutin/passagereel";
@@ -13,11 +13,16 @@ export function Frame({ back, children }: { back?: { href: string; label: string
 	return (
 		<div className="frame">
 			<header className="top">
-				{back === undefined
-					? <a className="brand" href="#">Passage<span>Réel</span></a>
-					: <a className="back" href={back.href}>‹ {back.label}</a>}
+				<a className="brand" href="#">
+					<Mark size={30} />
+					<span className="brand-name">PassageRéel</span>
+					<span className="promise">La ponctualité réelle des bus et des trams</span>
+				</a>
 			</header>
-			<main className="page">{children}</main>
+			<main className="page">
+				{back !== undefined && <a className="back" href={back.href}>‹ {back.label}</a>}
+				{children}
+			</main>
 			<footer className="foot">
 				<a href="#methode">Comment on compte</a>
 				<span>Données ouvertes des réseaux, publiées sur transport.data.gouv.fr.</span>

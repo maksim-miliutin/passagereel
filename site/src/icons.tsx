@@ -77,3 +77,29 @@ export function Icon({ name, tile = false, label }: { name: IconName; tile?: boo
 		</svg>
 	);
 }
+
+// The mark of the site, the same drawing as public/favicon.svg: a bus on its road
+// whose front wheel is a clock, on a navy tile. A test keeps the two copies equal.
+export function Mark({ size }: { size: number })
+{
+	return (
+		<svg className="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+			<rect width="32" height="32" rx="7" fill="#002654" />
+			<path d="M4.6 27h22.8" stroke="#c5e1fa" strokeWidth="1.6" strokeLinecap="round" />
+			<path
+				d="M6.6 7.4h15.6c1.9 0 3.5 1.1 4.1 2.9l1.4 4.1c.2.6.3 1.2.3 1.8V21a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2V9.4a2 2 0 0 1 2-2z"
+				fill="#fff"
+			/>
+			<path d="M6.8 9.9h4.6v5.2H6.8zM13.1 9.9h4.6v5.2h-4.6zM19.4 9.9h2.9c1 0 1.8.6 2.1 1.5l1.3 3.7h-6.3z" fill="#c5e1fa" />
+			<circle cx="10" cy="23" r="3.9" fill="#002654" />
+			<circle cx="10" cy="23" r="2.5" fill="none" stroke="#fff" strokeWidth="1.7" />
+			<circle cx="22.4" cy="23" r="4.3" fill="#002654" />
+			<circle cx="22.4" cy="23" r="3.1" fill="#ffe17a" />
+			<g stroke="#002654" strokeWidth="1.2" strokeLinecap="round">
+				<path d="M22.4 23v-2" />
+				<path d="M22.4 23l1.5.9" />
+			</g>
+		</svg>
+	);
+}
+
