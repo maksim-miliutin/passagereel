@@ -5,6 +5,7 @@ import { type NetworkListing, type Stops, loadNetworks, loadStops } from "../fig
 import { useLoad } from "../load";
 import { type Point, centre } from "../nearby";
 import { remember } from "../places";
+import { Icon } from "../icons";
 import { routeHash } from "../routes";
 import { findStops } from "../search";
 import { Broken, Frame, Notice, Waiting } from "../ui";
@@ -27,7 +28,7 @@ export function Where({ network }: { network: string })
 			{(stops.state === "loading" || networks.state === "loading") && <Waiting />}
 			{stops.state === "failed" && <Broken />}
 			{stops.state === "absent" && (
-				<Notice title="Pas encore d'arrêts pour ce réseau">
+				<Notice title="Pas encore d'arrêts pour ce réseau" icon="stop">
 					<p>
 						Ses arrêts apparaîtront ici avec ses premiers chiffres. <a href="#">Choisir un autre réseau</a>
 					</p>
@@ -106,7 +107,8 @@ function Search({ network, stops }: { network: string; stops: Stops })
 						{found.map((hit) => (
 							<li key={`stop:${hit.name}:${hit.lat}`}>
 								<button type="button" className="hit" onClick={() => go(hit, hit.name)}>
-									<span className="mark">Arrêt</span>
+									<Icon name="stop" tile />
+									<span className="hidden">Arrêt :</span>
 									<span className="hit-text">
 										<strong>{hit.name}</strong>
 										<span>{hit.routes.length > 0 ? `Lignes ${hit.routes.join(", ")}` : "Aucune ligne suivie"}</span>
@@ -117,7 +119,8 @@ function Search({ network, stops }: { network: string; stops: Stops })
 						{addresses.map((hit) => (
 							<li key={`address:${hit.label}`}>
 								<button type="button" className="hit" onClick={() => go(hit, hit.label)}>
-									<span className="mark">Adresse</span>
+									<Icon name="home" tile />
+									<span className="hidden">Adresse :</span>
 									<span className="hit-text">
 										<strong>{hit.label}</strong>
 										{hit.kind === "municipality" && <span>Centre de la commune</span>}
@@ -162,7 +165,8 @@ function Locate({ onFound }: { onFound: (at: Point) => void })
 
 	return (
 		<div className="locate">
-			<button type="button" onClick={ask} disabled={state === "asking"}>
+			<button type="button" className="with-icon" onClick={ask} disabled={state === "asking"}>
+				<Icon name="locate" />
 				{state === "asking" ? "Recherche de votre position…" : "Me localiser"}
 			</button>
 			{state === "refused" && (

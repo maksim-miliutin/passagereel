@@ -104,6 +104,49 @@ input {
 	text-decoration: none;
 }
 
+.icon {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.icon .icon-fill {
+	display: none;
+}
+
+.icon .icon-solid {
+	fill: currentColor;
+	stroke: none;
+}
+
+/* A drawing on its tile: navy line over a pale fill, on sky blue. */
+.icon-tile {
+	width: 2.6rem;
+	height: 2.6rem;
+	padding: 0.45rem;
+	box-sizing: border-box;
+	border-radius: 0.75rem;
+	background: var(--sky-soft);
+	color: var(--accent);
+}
+
+.icon-tile .icon-fill {
+	display: inline;
+	fill: #ffffff;
+	fill-opacity: 0.75;
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
 .page {
 	flex: 1;
 	padding: 8px 20px 24px;
@@ -244,6 +287,34 @@ input[type="search"] {
 	border-top: 1px solid var(--track);
 }
 
+.with-icon,
+.pill-link {
+	gap: 8px;
+}
+
+.with-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.select-icon {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	color: var(--accent);
+}
+
+.select-icon .icon {
+	position: absolute;
+	left: 14px;
+	pointer-events: none;
+}
+
+.select-icon select {
+	padding-left: 42px;
+}
+
 .hit {
 	width: 100%;
 	min-height: 56px;
@@ -260,14 +331,6 @@ input[type="search"] {
 
 .hit:hover {
 	background: var(--bg);
-}
-
-.mark {
-	flex: none;
-	width: 64px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	color: var(--accent);
 }
 
 .hit-text {
@@ -325,16 +388,19 @@ input[type="search"] {
 }
 
 .rail > .rail-start {
-	gap: 0;
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+	margin-left: -38px;
 }
 
 .rail > .rail-start::before {
-	left: -39px;
-	top: 6px;
-	width: 22px;
-	height: 22px;
-	background: var(--ink);
-	border-color: var(--bg);
+	display: none;
+}
+
+.rail-start-text {
+	display: flex;
+	flex-direction: column;
 }
 
 .rail-caption {

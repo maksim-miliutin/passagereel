@@ -26,7 +26,8 @@ import { EARLY, LATE, inMinutes } from "../method";
 import { lastAround } from "../places";
 import { routeHash } from "../routes";
 import { DAY_TYPES, dayTypes, directionTotal, hours, pickDirection, sameStop, stopTotal, tenBuses } from "../tally";
-import { Badge, Bar, Broken, Frame, Notice, Waiting } from "../ui";
+import { Icon } from "../icons";
+import { Badge, Bar, Broken, Frame, Head, Notice, Waiting } from "../ui";
 
 type Props = { network: string; line: string; direction: number | null; stop: string | null };
 
@@ -48,7 +49,7 @@ export function LinePage(props: Props)
 
 		return (
 			<Frame back={frame}>
-				{absent ? <Notice title="Pas de chiffres pour cette ligne" /> : <Broken />}
+				{absent ? <Notice title="Pas de chiffres pour cette ligne" icon="line" /> : <Broken />}
 			</Frame>
 		);
 	}
@@ -80,7 +81,7 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 
 	if (period === undefined || direction === null)
 	{
-		return <Notice title="Pas de chiffres pour cette ligne" />;
+		return <Notice title="Pas de chiffres pour cette ligne" icon="line" />;
 	}
 
 	const stop = direction.stops.find((s) => s.stop_id === wantedStop) ?? null;
@@ -108,16 +109,22 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 			</div>
 			<div className="controls">
 				{other !== null && (
-					<a className="pill-link" href={href(other, sameStop(other, stop))}>Changer de sens</a>
+					<a className="pill-link" href={href(other, sameStop(other, stop))}>
+						<Icon name="swap" />
+						Changer de sens
+					</a>
 				)}
 				{days.length > 1 && (
 					<>
 						<label htmlFor="day" className="hidden">Jours</label>
-						<select id="day" value={day} onChange={(event) => setDay(event.target.value as DayType)}>
-							{DAY_TYPES.filter((d) => days.includes(d.key)).map((d) => (
-								<option key={d.key} value={d.key}>{d.label}</option>
-							))}
-						</select>
+						<span className="select-icon">
+							<Icon name="calendar" />
+							<select id="day" value={day} onChange={(event) => setDay(event.target.value as DayType)}>
+								{DAY_TYPES.filter((d) => days.includes(d.key)).map((d) => (
+									<option key={d.key} value={d.key}>{d.label}</option>
+								))}
+							</select>
+						</span>
 					</>
 				)}
 			</div>
@@ -127,7 +134,7 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 			<Hours stops={stop === null ? direction.stops : [stop]} day={day} />
 
 			<section className="line-rail" style={{ "--line": badge(paint).background } as CSSProperties}>
-				<h2>Sur toute la ligne, {when}</h2>
+				<Head icon="line">Sur toute la ligne, {when}</Head>
 				<ol className="stops">
 					{direction.stops.map((s, index) =>
 					{
@@ -205,18 +212,20 @@ function Buses({ counts }: { counts: Counts })
 
 	return (
 		<section className="card buses">
-			<h2>Sur 10 passages, {ten.onTime} {ten.onTime > 1 ? "sont" : "est"} à l'heure</h2>
+			<Head icon="bus">Sur 10 passages, {ten.onTime} {ten.onTime > 1 ? "sont" : "est"} à l'heure</Head>
 			<div
 				className="bus-row"
 				role="img"
 				aria-label={`${ten.onTime} à l'heure, ${ten.late} en retard, ${ten.early} en avance, sur 10`}
 			>
 				{fills.map((fill, index) => (
-					<svg key={index} viewBox="0 0 24 30" aria-hidden="true">
-						<rect x="2" y="1" width="20" height="24" rx="4" fill={fill} />
-						<rect x="5" y="5" width="14" height="8" rx="1.5" fill="#ffffff" opacity="0.85" />
-						<circle cx="7" cy="27" r="2.5" fill={fill} />
-						<circle cx="17" cy="27" r="2.5" fill={fill} />
+					<svg key={index} viewBox="4 2.2 16 19.4" aria-hidden="true" focusable="false">
+						<path d="M8 3h8a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill={fill} />
+						<path d="M7.8 18v2.6M16.2 18v2.6" stroke={fill} strokeWidth="2" strokeLinecap="round" />
+						<path d="M9 5.3h6" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.2" strokeLinecap="round" />
+						<rect x="7.2" y="7.4" width="9.6" height="5.7" rx="1.2" fill="#ffffff" fillOpacity="0.9" />
+						<circle cx="8.6" cy="15.4" r="1" fill="#ffffff" fillOpacity="0.9" />
+						<circle cx="15.4" cy="15.4" r="1" fill="#ffffff" fillOpacity="0.9" />
 					</svg>
 				))}
 			</div>
@@ -253,7 +262,7 @@ function Hours({ stops, day }: { stops: Stop[]; day: DayType })
 
 	return (
 		<section className="card hours">
-			<h2>Selon l'heure</h2>
+			<Head icon="clock">Selon l'heure</Head>
 			<p className="aside">
 				Le moment le plus difficile est {worst.hour}&nbsp;h : {formatShare(onTimeShare(worst.counts))} des passages à
 				l'heure.
