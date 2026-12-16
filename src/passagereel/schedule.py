@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import io
+import re
 import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 REQUIRED = ("agency.txt", "routes.txt", "trips.txt", "stop_times.txt")
+HEX = re.compile(r"[0-9A-Fa-f]{6}")
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
@@ -182,6 +184,42 @@ class Place:
     name: str
     lat: float | None  # None when stops.txt gives no usable position
     lon: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Colors:
+    background: str | None  # "#rrggbb", None when routes.txt gives no usable colour
+    text: str | None
+
+
+def route_colors(path: Path) -> dict[str, Colors]:
+    """Line colours from a GTFS zip, by route id; empty when it has no routes.txt.
+
+    A missing or malformed colour stays None rather than taking the GTFS default
+    of white: the site then draws the line in its own colour, which reads on the
+    page, instead of a white badge no passenger has ever seen on a bus.
+    """
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as error:
+        raise ScheduleError(f"{path}: not a zip file") from error
+
+    with archive:
+        members = _members(archive)
+        if "routes.txt" not in members:
+            return {}
+
+        return {
+            row["route_id"]: Colors(
+                _colour(row.get("route_color", "")), _colour(row.get("route_text_color", ""))
+            )
+            for row in _rows(archive, members["routes.txt"])
+            if row.get("route_id")
+        }
+
+
+def _colour(value: str) -> str | None:
+    return f"#{value.lower()}" if HEX.fullmatch(value) else None
 
 
 def stop_names(path: Path) -> dict[str, str]:

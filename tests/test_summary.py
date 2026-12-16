@@ -58,7 +58,15 @@ def data(tmp_path: Path) -> Path:
         "S2,Gare,50.6372,3.0706\n"
         "S3,République,,\n"
     )
-    shutil.move(write_gtfs(tmp_path, GTFS | {"stops.txt": stops}), schedules / "a.zip")
+    routes = (
+        "route_id,route_short_name,route_type,route_color,route_text_color\n"
+        "R1,C3,3,E3051B,FFFFFF\n"
+        "R/2,10,3,,\n"
+    )
+    shutil.move(
+        write_gtfs(tmp_path, GTFS | {"stops.txt": stops, "routes.txt": routes}),
+        schedules / "a.zip",
+    )
     write_day(
         [
             measured(30),
@@ -193,6 +201,8 @@ def test_each_placed_stop_names_the_lines_and_directions_that_stop_there(data: P
     assert sorted(stops["lines"]) == sorted(keys.values())
     assert stops["lines"][keys["C3"]] == {
         "route": "C3",
+        "color": "#e3051b",
+        "text_color": "#ffffff",
         "directions": [{"direction": 0, "to": "République"}],
     }
 
@@ -210,3 +220,16 @@ def test_the_index_lists_only_networks_with_figures(data: Path) -> None:
 
 def test_without_any_figures_there_is_no_index(tmp_path: Path) -> None:
     assert index(tmp_path, [NET]) is None
+
+
+def test_lines_keep_their_colours_and_go_without_when_the_schedule_has_none(data: Path) -> None:
+    summarize(data, NET, moment(2026, 12, 12, 4, 0))
+
+    lines = {line["route"]: line for line in site(data, "network.json")["lines"]}
+    stops = site(data, "stops.json")["lines"]
+
+    assert (lines["C3"]["color"], lines["C3"]["text_color"]) == ("#e3051b", "#ffffff")
+    assert (lines["10"]["color"], lines["10"]["text_color"]) == (None, None)
+    # Route R-2 is not in routes.txt at all.
+    assert (lines["2"]["color"], lines["2"]["text_color"]) == (None, None)
+    assert stops[lines["C3"]["key"]]["color"] == "#e3051b"

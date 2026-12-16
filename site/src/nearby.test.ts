@@ -11,11 +11,18 @@ function pole(id: string, name: string, north: number, east: number, serves: Pla
 	return { id, name, lat: HOME.lat + north / 111_195, lon: HOME.lon + east / 71_474, serves };
 }
 
+const UNPAINTED = { color: null, text_color: null };
+
 const STOPS: Stops = {
 	lines: {
-		C3: { route: "C3", directions: [{ direction: 0, to: "Gare" }, { direction: 1, to: "Hôpital" }] },
-		L10: { route: "10", directions: [{ direction: 0, to: "Port" }] },
-		L2: { route: "2", directions: [{ direction: 0, to: "Stade" }, { direction: 1, to: "Lycée" }] },
+		C3: {
+			route: "C3",
+			color: "#e3051b",
+			text_color: "#ffffff",
+			directions: [{ direction: 0, to: "Gare" }, { direction: 1, to: "Hôpital" }],
+		},
+		L10: { route: "10", ...UNPAINTED, directions: [{ direction: 0, to: "Port" }] },
+		L2: { route: "2", ...UNPAINTED, directions: [{ direction: 0, to: "Stade" }, { direction: 1, to: "Lycée" }] },
 	},
 	stops: [
 		pole("M1", "Mairie", 100, 0, [["C3", 1], ["L2", 0]]),
@@ -56,11 +63,12 @@ describe("stops near a place", () =>
 		const mairie = nearStops(STOPS, HOME).find((stop) => stop.name === "Mairie");
 
 		expect(mairie?.poles.map((p) => p.id)).toEqual(["M1", "M2"]);
+		const c3 = { key: "C3", route: "C3", color: "#e3051b", text_color: "#ffffff" };
 		expect(mairie?.lines).toEqual([
-			{ key: "L2", route: "2", direction: 0, to: "Stade" },
-			{ key: "L2", route: "2", direction: 1, to: "Lycée" },
-			{ key: "C3", route: "C3", direction: 0, to: "Gare" },
-			{ key: "C3", route: "C3", direction: 1, to: "Hôpital" },
+			{ key: "L2", route: "2", ...UNPAINTED, direction: 0, to: "Stade" },
+			{ key: "L2", route: "2", ...UNPAINTED, direction: 1, to: "Lycée" },
+			{ ...c3, direction: 0, to: "Gare" },
+			{ ...c3, direction: 1, to: "Hôpital" },
 		]);
 	});
 
@@ -68,7 +76,7 @@ describe("stops near a place", () =>
 	{
 		const platforms = { ...STOPS, stops: [pole("P1", "Gare", 0, 0, [["L2", 0]]), pole("P2", "Gare", 0, 20, [["L2", 0]])] };
 
-		expect(nearStops(platforms, HOME)[0]?.lines).toEqual([{ key: "L2", route: "2", direction: 0, to: "Stade" }]);
+		expect(nearStops(platforms, HOME)[0]?.lines).toEqual([{ key: "L2", route: "2", ...UNPAINTED, direction: 0, to: "Stade" }]);
 	});
 
 	test("lines at a stop come in the order people number them", () =>

@@ -2,14 +2,14 @@
 // Distances are straight lines on the map, not walking routes: the site says
 // "à vol d'oiseau" and does not turn them into walking times it cannot check.
 
-import type { PlacedStop, Stops } from "./figures";
+import type { Paint, PlacedStop, Stops } from "./figures";
 
 export type Point = {
 	lat: number;
 	lon: number;
 };
 
-export type NearLine = {
+export type NearLine = Paint & {
 	key: string;
 	route: string;
 	direction: number | null;
@@ -24,7 +24,7 @@ export type NearStop = {
 	lines: NearLine[];
 };
 
-export type LineNearby = {
+export type LineNearby = Paint & {
 	key: string;
 	route: string;
 	stop: string; // the closest stop on this line
@@ -99,6 +99,8 @@ export function nearLines(near: NearStop[]): LineNearby[]
 				const entry = {
 					key: line.key,
 					route: line.route,
+					color: line.color,
+					text_color: line.text_color,
 					stop: stop.name,
 					distance: stop.distance,
 					directions: [{ direction: line.direction, to: line.to }],
@@ -159,7 +161,7 @@ function linesAt(stops: Stops, poles: PlacedStop[]): NearLine[]
 
 			seen.add(id);
 			const to = line.directions.find((d) => d.direction === direction)?.to ?? "";
-			lines.push({ key, route: line.route, direction, to });
+			lines.push({ key, route: line.route, color: line.color, text_color: line.text_color, direction, to });
 		}
 	}
 
