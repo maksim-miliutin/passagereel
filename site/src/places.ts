@@ -15,6 +15,19 @@ export function labelOf(at: Point): string | null
 	return labels.get(key(at)) ?? null;
 }
 
+// The last "around" page seen, so that a line page can lead back to it.
+let around: string | null = null;
+
+export function rememberAround(hash: string): void
+{
+	around = hash;
+}
+
+export function lastAround(): string | null
+{
+	return around;
+}
+
 // The page address keeps five decimals, so the name is found again after a
 // round trip through it.
 function key(at: Point): string

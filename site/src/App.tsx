@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Home } from "./pages/Home";
+import { LinePage } from "./pages/LinePage";
 import { Method } from "./pages/Method";
 import { Near } from "./pages/Near";
 import { Where } from "./pages/Where";
@@ -35,6 +36,10 @@ export function App()
 			return <Where network={route.network} />;
 		case "near":
 			return <Near network={route.network} at={route.at} />;
+		case "line":
+			return (
+				<LinePage network={route.network} line={route.line} direction={route.direction} stop={route.stop} />
+			);
 		default:
 			return <Missing />;
 	}

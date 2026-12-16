@@ -13,7 +13,7 @@ import {
 import { useLoad } from "../load";
 import { EARLY, LATE, inMinutes } from "../method";
 import { type NearRow, type NearStop, type Point, RADIUS, closestRows, formatDistance, nearStops } from "../nearby";
-import { labelOf } from "../places";
+import { labelOf, rememberAround } from "../places";
 import { routeHash } from "../routes";
 import { Badge, Bar, Broken, Frame, Notice, Waiting } from "../ui";
 
@@ -57,6 +57,7 @@ function Around({ network, stops, at }: { network: Network; stops: Stops; at: Po
 	const closest = near.length === 0 ? nearStops(stops, at, Infinity).slice(0, 1) : [];
 	const period = network.periods["30d"];
 	const label = labelOf(at) ?? "Point choisi";
+	rememberAround(routeHash({ page: "near", network: network.id, at }));
 
 	return (
 		<>

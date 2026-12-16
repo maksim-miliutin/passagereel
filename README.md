@@ -4,7 +4,7 @@ Votre bus est-il vraiment à l'heure ?
 
 PassageRéel garde la mémoire de la façon dont les bus et les trams roulent vraiment en France. Chaque jour, il compare les données temps réel publiées par les réseaux à leurs horaires, pour dire comment une ligne a roulé sur le dernier mois et sur l'année.
 
-Le projet commence : il sait sonder le flux d'un réseau, collecter les flux des réseaux suivis, fermer chaque journée dans un fichier Parquet et en tirer les chiffres de chaque ligne. Le site public viendra ensuite.
+Le projet commence : il sait sonder le flux d'un réseau, collecter les flux des réseaux suivis, fermer chaque journée dans un fichier Parquet, en tirer les chiffres de chaque ligne et les montrer sur un site. La collecte continue sur un serveur n'a pas encore commencé : le site attend ses premiers chiffres.
 
 ## Sonder un réseau
 
@@ -91,6 +91,18 @@ Suivre le collecteur : `journalctl -u passagereel-collect -f`. Mettre à jour :
 ## Site
 
 Le site est dans `site/` : TypeScript, React et Vite, publié tel quel, sans serveur. Il lit les chiffres de `data/<réseau>/`, que la publication copie depuis la branche `figures` avec `deploy/fetch-figures.sh` : seuls les fichiers JSON sont gardés, et tant que la branche n'existe pas, le site part sans chiffres. Si la branche existe mais ne peut pas être lue, la publication s'arrête plutôt que de remplacer le site par un site vide. Pour l'essayer avec des chiffres locaux, copier `data/site/` vers `site/public/data/`.
+
+Le parcours tient en cinq adresses de page, toutes après le `#`, donc jamais envoyées au serveur :
+
+| Adresse | Page |
+| --- | --- |
+| `#` | Choisir sa ville parmi les réseaux qui ont des chiffres (`networks.json`). |
+| `#ilevia` | Où habitez-vous : se localiser, ou chercher une adresse ou un arrêt. |
+| `#ilevia/autour/50.63692,3.06349` | Les lignes autour d'un point, chacune à son arrêt le plus proche, avec sa part de passages à l'heure sur 30 jours. |
+| `#ilevia/ligne/C3?sens=1&arret=…` | Une ligne dans un sens : la part à l'heure à un arrêt ou sur toute la ligne, dix passages dessinés, l'heure par heure, chaque arrêt sur le plan de la ligne. |
+| `#methode` | Comment on compte, avec les mêmes seuils que `src/passagereel/method.py` (un test vérifie qu'ils ne divergent pas). |
+
+La position garde cinq décimales, de quoi retrouver une porte. Le nom de l'adresse choisie reste en mémoire le temps de la visite : il n'est écrit ni dans l'adresse de la page ni sur l'appareil. Le texte parle de passages plutôt que de bus, puisque les mêmes pages servent aux trams et aux cars. Le caractère est Atkinson Hyperlegible Next (licence SIL OFL 1.1), servi par le site lui-même plutôt que par Google Fonts.
 
 Les arrêts proches d'une adresse se calculent dans le navigateur, à partir de `stops.json` : les arrêts à moins de 500 m à vol d'oiseau, du plus proche au plus loin, les poteaux d'un même nom à moins de 300 m l'un de l'autre comptant pour un seul arrêt. Chaque ligne n'est donnée qu'une fois, avec son arrêt le plus proche et les sens qui s'y arrêtent. Les distances sont des distances sur la carte, pas des trajets à pied : le site ne les change pas en minutes de marche qu'il ne peut pas vérifier.
 
