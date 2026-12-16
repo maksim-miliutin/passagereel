@@ -116,3 +116,9 @@ La publication passe par GitHub Pages (`.github/workflows/pages.yml`) : à chaqu
     npm run typecheck
     npm test
     npm run build
+
+## Licence
+
+Le code est sous licence GNU Affero General Public License, version 3 ou ultérieure (AGPL-3.0-or-later), dont le texte complet est dans `LICENSE`. Qui publie un service construit sur une version modifiée de ce code doit en donner le code source à ses utilisateurs.
+
+Les données des réseaux restent sous la licence de chaque réseau, indiquée dans leur `network.json` et sur le site.
