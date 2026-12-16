@@ -5,7 +5,7 @@
 import type { Point } from "./nearby";
 
 export const GEOCODER = "https://data.geopf.fr/geocodage/search";
-export const CREDIT = "Adresses : Base Adresse Nationale, via la Géoplateforme de l'IGN";
+export const CREDIT = "Adresses\u00a0: Base Adresse Nationale, via la Géoplateforme de l'IGN";
 
 // The geocoder answers nothing useful below three letters.
 export const SHORTEST = 3;

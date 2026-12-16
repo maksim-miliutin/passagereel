@@ -22,7 +22,7 @@ export function Where({ network }: { network: string })
 	return (
 		<Frame back={{ href: "#", label: listed === undefined ? "Accueil" : place(listed) }}>
 			<div className="lead">
-				<h1>Où habitez-vous ?</h1>
+				<h1>Où habitez-vous&nbsp;?</h1>
 				<p>On cherche les arrêts autour de chez vous et les lignes qui y passent.</p>
 			</div>
 			{(stops.state === "loading" || networks.state === "loading") && <Waiting />}
@@ -69,7 +69,7 @@ function Search({ network, stops }: { network: string; stops: Stops })
 				setAddresses([]);
 				setTrouble(
 					error instanceof AddressError && error.status === 429
-						? "Trop de recherches d'adresse d'un coup : réessayez dans un instant."
+						? "Trop de recherches d'adresse d'un coup\u00a0: réessayez dans un instant."
 						: "La recherche d'adresse ne répond pas. Vous pouvez chercher un arrêt par son nom.",
 				);
 			});

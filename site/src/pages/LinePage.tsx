@@ -166,32 +166,36 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 			<Coverage counts={scope} />
 			<p className="aside">
 				{key === "30d" ? "Ces 30 derniers jours" : "Depuis le début de la collecte"}, du {formatDay(period.from)} au
-				{" "}{formatDay(period.to)}. À l'heure : au plus {inMinutes(EARLY)} d'avance et {inMinutes(LATE)} de retard.
+				{" "}{formatDay(period.to)}. À l'heure&nbsp;: au plus {inMinutes(EARLY)} d'avance et {inMinutes(LATE)} de retard.
 				{" "}<a href="#methode">Comment on compte</a>
 			</p>
-			<p className="aside">Données : {network.name}, {network.licence}.</p>
+			<p className="aside">Données&nbsp;: {network.name}, {network.licence}.</p>
 		</>
 	);
 }
 
+// The answer of the page, said first and large: where, when, how often on time.
 function Headline({ stop, counts, when }: { stop: Stop | null; counts: Counts; when: string })
 {
-	const where = stop === null ? "Sur cette ligne" : `À ${stop.name === "" ? stop.stop_id : stop.name}`;
-	if (!enough(counts))
-	{
-		return (
-			<p className="headline">
-				{where}, {when}, il y a trop peu de passages mesurés pour un pourcentage
-				({formatCount(counts.measured)} sur au moins {MIN_MEASURES}).
-			</p>
-		);
-	}
+	const where = stop === null ? "Sur toute la ligne" : `À ${stop.name === "" ? stop.stop_id : stop.name}`;
 
 	return (
-		<p className="headline">
-			{where}, {when}, <span className="headline-value">{formatShare(onTimeShare(counts))}</span> des passages
-			sont à l'heure.
-		</p>
+		<section className="card verdict">
+			<p className="verdict-where">{where}, {when}</p>
+			{enough(counts)
+				? (
+					<p className="verdict-figure">
+						<strong>{formatShare(onTimeShare(counts))}</strong>
+						des passages sont à l'heure.
+					</p>
+				)
+				: (
+					<p className="verdict-figure verdict-thin">
+						Trop peu de passages mesurés pour un pourcentage&nbsp;: {formatCount(counts.measured)}, il en faut au
+						moins {MIN_MEASURES}.
+					</p>
+				)}
+		</section>
 	);
 }
 
@@ -264,7 +268,7 @@ function Hours({ stops, day }: { stops: Stop[]; day: DayType })
 		<section className="card hours">
 			<Head icon="clock">Selon l'heure</Head>
 			<p className="aside">
-				Le moment le plus difficile est {worst.hour}&nbsp;h : {formatShare(onTimeShare(worst.counts))} des passages à
+				Le moment le plus difficile est {worst.hour}&nbsp;h&nbsp;: {formatShare(onTimeShare(worst.counts))} des passages à
 				l'heure.
 			</p>
 			<div className="hour-bars" role="img" aria-label="Part des passages à l'heure, heure par heure">

@@ -32,14 +32,14 @@ export function Method()
 				<h2>À l'heure, en avance, en retard</h2>
 				<ul>
 					<li>
-						<strong>À l'heure</strong> : au plus {inMinutes(EARLY)} d'avance et au plus {inMinutes(LATE)} de
+						<strong>À l'heure</strong>&nbsp;: au plus {inMinutes(EARLY)} d'avance et au plus {inMinutes(LATE)} de
 						retard.
 					</li>
 					<li>
-						<strong>En avance</strong> : plus de {inMinutes(EARLY)} d'avance.
+						<strong>En avance</strong>&nbsp;: plus de {inMinutes(EARLY)} d'avance.
 					</li>
 					<li>
-						<strong>En retard</strong> : plus de {inMinutes(LATE)} de retard.
+						<strong>En retard</strong>&nbsp;: plus de {inMinutes(LATE)} de retard.
 					</li>
 				</ul>
 				<p>
@@ -55,7 +55,7 @@ export function Method()
 						Un passage dont le flux ne dit rien reste <strong>sans données</strong>.
 					</li>
 					<li>
-						Une course qui reprend l'horaire à la seconde près sur tous ses arrêts est comptée sans données :
+						Une course qui reprend l'horaire à la seconde près sur tous ses arrêts est comptée sans données&nbsp;:
 						le flux semble recopier l'horaire au lieu de suivre le véhicule.
 					</li>
 					<li>
@@ -78,7 +78,7 @@ export function Method()
 					<li>Les 30 derniers jours, et tout depuis le début de la collecte.</li>
 					<li>Les jours de semaine, le samedi et le dimanche à part, heure par heure, à l'heure locale.</li>
 					<li>
-						Avec moins de {MIN_MEASURES} passages mesurés, le site n'affiche pas de pourcentage : il dirait plus
+						Avec moins de {MIN_MEASURES} passages mesurés, le site n'affiche pas de pourcentage&nbsp;: il dirait plus
 						sur le hasard que sur la ligne.
 					</li>
 					<li>
@@ -92,7 +92,7 @@ export function Method()
 				<h2>Votre adresse</h2>
 				<p>
 					« Me localiser » utilise la position de votre appareil pour trouver les arrêts à moins de {RADIUS}&nbsp;m à
-					vol d'oiseau ; elle n'est envoyée nulle part. Un nom d'arrêt se cherche aussi sur l'appareil. Une
+					vol d'oiseau&nbsp;; elle n'est envoyée nulle part. Un nom d'arrêt se cherche aussi sur l'appareil. Une
 					adresse tapée, et rien d'autre, est envoyée au service de géocodage de la Géoplateforme de l'IGN
 					pour la situer, à partir de trois lettres.
 				</p>
@@ -101,9 +101,9 @@ export function Method()
 			<section className="prose">
 				<h2>Sources et licences</h2>
 				<p>
-					Horaires et flux temps réel : données ouvertes des réseaux, publiées sur transport.data.gouv.fr, sous
-					la licence de chaque réseau. Adresses : Base Adresse Nationale, Licence Ouverte. Le code de
-					PassageRéel est libre, sous licence AGPL-3.0 ou ultérieure : <a href={SOURCE}>code source et
+					Horaires et flux temps réel&nbsp;: données ouvertes des réseaux, publiées sur transport.data.gouv.fr, sous
+					la licence de chaque réseau. Adresses&nbsp;: Base Adresse Nationale, Licence Ouverte. Le code de
+					PassageRéel est libre, sous licence AGPL-3.0 ou ultérieure&nbsp;: <a href={SOURCE}>code source et
 					historique</a>.
 				</p>
 			</section>

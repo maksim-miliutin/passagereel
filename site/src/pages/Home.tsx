@@ -16,7 +16,7 @@ export function Home()
 				<Scene />
 			</div>
 			<div className="lead">
-				<h1>Votre bus est-il vraiment à l'heure ?</h1>
+				<h1>Votre bus est-il vraiment à l'heure&nbsp;?</h1>
 				<p>
 					Chaque jour, PassageRéel compare les horaires des bus et des trams aux passages que les réseaux
 					annoncent en temps réel, pour dire comment une ligne roule vraiment.
@@ -55,7 +55,7 @@ function Choose({ networks }: { networks: NetworkListing[] })
 			</form>
 			<p className="aside">
 				{networks.length === 1 ? "1 réseau suivi" : `${networks.length} réseaux suivis`} pour l'instant.
-				Votre réseau manque ? <a href={`${SOURCE}/issues`}>Dites-le sur GitHub</a>.
+				Votre réseau manque&nbsp;? <a href={`${SOURCE}/issues`}>Dites-le sur GitHub</a>.
 			</p>
 		</>
 	);
