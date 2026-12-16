@@ -5,10 +5,12 @@ import pytest
 from samples import GTFS, moment, write_gtfs
 
 from passagereel.schedule import (
+    Colors,
     Place,
     ScheduleError,
     StopTime,
     load,
+    route_colors,
     seconds,
     stop_names,
     stop_places,
@@ -156,3 +158,23 @@ def test_a_stop_keeps_its_position_and_a_doubtful_one_is_dropped(tmp_path: Path)
 
 def test_a_schedule_without_stops_has_no_places(tmp_path: Path) -> None:
     assert stop_places(write_gtfs(tmp_path, GTFS)) == {}
+
+
+def test_line_colours_are_kept_and_a_doubtful_one_is_left_out(tmp_path: Path) -> None:
+    routes = (
+        "route_id,route_short_name,route_type,route_color,route_text_color\n"
+        "R1,C3,3,E3051B,FFFFFF\n"
+        "R2,L5,3,red,E3051B00\n"
+        "R3,L6,3, 00a0e2 ,12345\n"
+    )
+    path = write_gtfs(tmp_path, GTFS | {"routes.txt": routes})
+
+    colors = route_colors(path)
+
+    assert colors["R1"] == Colors("#e3051b", "#ffffff")
+    assert colors["R2"] == Colors(None, None)
+    assert colors["R3"] == Colors("#00a0e2", None)
+
+
+def test_a_schedule_without_colours_gives_none(tmp_path: Path) -> None:
+    assert route_colors(write_gtfs(tmp_path, GTFS))["R1"] == Colors(None, None)

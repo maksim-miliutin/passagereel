@@ -32,7 +32,13 @@ export type Method = {
 	delay_edges: number[];
 };
 
-export type LineEntry = {
+// "#rrggbb" from the schedule, or null when it gives none the site can trust.
+export type Paint = {
+	color: string | null;
+	text_color: string | null;
+};
+
+export type LineEntry = Paint & {
 	route_id: string;
 	route: string;
 	key: string;
@@ -93,7 +99,7 @@ export type PlacedStop = {
 	serves: [string, number | null][];
 };
 
-export type StopLine = {
+export type StopLine = Paint & {
 	route: string;
 	directions: { direction: number | null; to: string }[]; // "to" is the last stop
 };

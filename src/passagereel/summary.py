@@ -25,7 +25,7 @@ import duckdb
 
 from passagereel.method import EARLY, FRESH, GAP, LATE
 from passagereel.networks import NETWORKS, Network
-from passagereel.schedule import Place, ScheduleError, stop_places
+from passagereel.schedule import Colors, Place, ScheduleError, route_colors, stop_places
 
 log = logging.getLogger("passagereel.summary")
 
@@ -135,6 +135,7 @@ def summarize(data: Path, network: Network, now: int) -> Path | None:
             _fill(db, lines, period, start, end)
 
     places = _places(data / network.id / "schedules" / schedule)
+    colors = _colors(data / network.id / "schedules" / schedule)
     names = {stop_id: place.name for stop_id, place in places.items()}
     keys = _keys(sorted(lines))
     out = data / "site" / network.id
@@ -154,11 +155,12 @@ def summarize(data: Path, network: Network, now: int) -> Path | None:
                 "route_id": route_id,
                 "route": line["route"],
                 "key": keys[route_id],
+                **_paint(colors.get(route_id)),
                 "periods": {p: v["line"] for p, v in line["periods"].items()},
             }
         )
 
-    _write(out / "stops.json", _stops(lines, keys, places), compact=True)
+    _write(out / "stops.json", _stops(lines, keys, places, colors), compact=True)
 
     for stale in set((out / "lines").glob("*.json")) - {
         out / "lines" / f"{k}.json" for k in keys.values()
@@ -209,7 +211,10 @@ def index(data: Path, networks: list[Network]) -> Path | None:
 
 
 def _stops(
-    lines: dict[str, dict[str, Any]], keys: dict[str, str], places: dict[str, Place]
+    lines: dict[str, dict[str, Any]],
+    keys: dict[str, str],
+    places: dict[str, Place],
+    colors: dict[str, Colors],
 ) -> dict[str, Any]:
     """Where each stop is and which line, in which direction, stops there.
 
@@ -230,7 +235,11 @@ def _stops(
             for stop in direction["stops"]:
                 served.setdefault(stop["stop_id"], []).append([key, direction["direction"]])
 
-        directory[key] = {"route": lines[route_id]["route"], "directions": directions}
+        directory[key] = {
+            "route": lines[route_id]["route"],
+            **_paint(colors.get(route_id)),
+            "directions": directions,
+        }
 
     listed = []
     for stop_id in sorted(served):
@@ -342,6 +351,21 @@ def _keys(route_ids: list[str]) -> dict[str, str]:
 def _natural(text: str) -> list[object]:
     # Line 2 before line 10, the way people number them.
     return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", text)]
+
+
+def _paint(colors: Colors | None) -> dict[str, str | None]:
+    if colors is None:
+        return {"color": None, "text_color": None}
+
+    return {"color": colors.background, "text_color": colors.text}
+
+
+def _colors(path: Path) -> dict[str, Colors]:
+    try:
+        return route_colors(path)
+    except (ScheduleError, OSError) as error:
+        log.warning("no line colours from %s: %s", path, error)
+        return {}
 
 
 def _places(path: Path) -> dict[str, Place]:
