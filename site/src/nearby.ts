@@ -83,6 +83,69 @@ export function nearStops(stops: Stops, here: Point, radius: number = RADIUS): N
 	}));
 }
 
+// One line at a stop, both directions together, for the list of a stop.
+export type NearRow = Paint & {
+	key: string;
+	route: string;
+	to: string[]; // last stops of the directions served here, never empty names
+	direction: number | null; // the first direction served here
+	pole: string | null; // a pole of the stop where that direction stops
+};
+
+export function rowsOf(stop: NearStop): NearRow[]
+{
+	const rows: NearRow[] = [];
+	for (const line of stop.lines)
+	{
+		const row = rows.find((r) => r.key === line.key);
+		if (row !== undefined)
+		{
+			if (line.to !== "" && !row.to.includes(line.to))
+			{
+				row.to.push(line.to);
+			}
+
+			continue;
+		}
+
+		const pole = stop.poles.find((p) => p.serves.some(([key, d]) => key === line.key && d === line.direction));
+		rows.push({
+			key: line.key,
+			route: line.route,
+			color: line.color,
+			text_color: line.text_color,
+			to: line.to === "" ? [] : [line.to],
+			direction: line.direction,
+			pole: pole?.id ?? null,
+		});
+	}
+
+	return rows;
+}
+
+// Each line once, at the closest stop where it passes; a stop that adds no line
+// is left out. Listing the same line under every stop says nothing new.
+export function closestRows(near: NearStop[]): { stop: NearStop; rows: NearRow[] }[]
+{
+	const shown = new Set<string>();
+	const blocks: { stop: NearStop; rows: NearRow[] }[] = [];
+	for (const stop of near)
+	{
+		const rows = rowsOf(stop).filter((row) => !shown.has(row.key));
+		for (const row of rows)
+		{
+			shown.add(row.key);
+		}
+
+		if (rows.length > 0)
+		{
+			blocks.push({ stop, rows });
+		}
+	}
+
+	return blocks;
+}
+
 // Every line that stops near here, once, with its closest stop.
 export function nearLines(near: NearStop[]): LineNearby[]
 {

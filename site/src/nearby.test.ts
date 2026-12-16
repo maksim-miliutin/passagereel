@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { PlacedStop, Stops } from "./figures";
-import { RADIUS, centre, distance, formatDistance, nearLines, nearStops } from "./nearby";
+import { RADIUS, centre, closestRows, distance, formatDistance, nearLines, nearStops, rowsOf } from "./nearby";
 
 // A made-up town: a thousandth of a degree is about 111 m north and 71 m east here.
 const HOME = { lat: 50, lon: 3 };
@@ -161,4 +161,40 @@ describe("words", () =>
 		expect(formatDistance(996)).toBe("1 km");
 		expect(formatDistance(1240)).toBe("1,2 km");
 	});
+});
+
+describe("one row per line at a stop", () =>
+{
+	test("both directions share a row that opens on the first one, at a pole where it stops", () =>
+	{
+		const mairie = nearStops(STOPS, HOME).find((stop) => stop.name === "Mairie");
+
+		expect(rowsOf(mairie!)).toEqual([
+			{ key: "L2", route: "2", ...UNPAINTED, to: ["Stade", "Lycée"], direction: 0, pole: "M1" },
+			{ key: "C3", route: "C3", color: "#e3051b", text_color: "#ffffff", to: ["Gare", "Hôpital"], direction: 0, pole: "M2" },
+		]);
+	});
+
+	test("a direction without a last stop name adds nothing to say", () =>
+	{
+		const loop = {
+			...STOPS,
+			lines: { L10: { route: "10", ...UNPAINTED, directions: [] } },
+			stops: [pole("A", "Boucle", 0, 0, [["L10", 0], ["L10", 1]])],
+		};
+
+		expect(rowsOf(nearStops(loop, HOME)[0]!)).toEqual([
+			{ key: "L10", route: "10", ...UNPAINTED, to: [], direction: 0, pole: "A" },
+		]);
+	});
+});
+
+test("each line is listed once, at the closest stop where it passes", () =>
+{
+	const blocks = closestRows(nearStops(STOPS, HOME));
+
+	expect(blocks.map(({ stop, rows }) => [stop.name, rows.map((row) => row.route)])).toEqual([
+		["Mairie", ["2", "C3"]],
+		["École", ["10"]],
+	]);
 });
