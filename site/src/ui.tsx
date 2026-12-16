@@ -1,0 +1,75 @@
+// The pieces every page shares: frame, line badge, share bar and notices.
+
+import type { ReactNode } from "react";
+
+import type { Paint } from "./figures";
+import { badge } from "./paint";
+
+export const SOURCE = "https://github.com/maksim-miliutin/passagereel";
+
+export function Frame({ back, children }: { back?: { href: string; label: string }; children: ReactNode })
+{
+	return (
+		<div className="frame">
+			<header className="top">
+				{back === undefined
+					? <a className="brand" href="#">Passage<span>Réel</span></a>
+					: <a className="back" href={back.href}>‹ {back.label}</a>}
+			</header>
+			<main className="page">{children}</main>
+			<footer className="foot">
+				<a href="#methode">Comment on compte</a>
+				<span>Données ouvertes des réseaux, publiées sur transport.data.gouv.fr.</span>
+				<a href={SOURCE}>Code source</a>
+			</footer>
+		</div>
+	);
+}
+
+export function Badge({ line, large = false }: { line: Paint & { route: string }; large?: boolean })
+{
+	const colors = badge(line);
+
+	return (
+		<span
+			className={large ? "badge badge-large" : "badge"}
+			style={{ background: colors.background, color: colors.text }}
+		>
+			{line.route === "" ? "?" : line.route}
+		</span>
+	);
+}
+
+// value from 0 to 1, or null when there is too little to draw.
+export function Bar({ value }: { value: number | null })
+{
+	return (
+		<span className="bar" aria-hidden="true">
+			<span style={{ width: `${Math.round((value ?? 0) * 100)}%` }} />
+		</span>
+	);
+}
+
+export function Notice({ title, children }: { title: string; children?: ReactNode })
+{
+	return (
+		<section className="notice" role="status">
+			<h2>{title}</h2>
+			{children}
+		</section>
+	);
+}
+
+export function Waiting()
+{
+	return <p className="waiting" role="status">Chargement…</p>;
+}
+
+export function Broken()
+{
+	return (
+		<Notice title="Les données n'ont pas pu être chargées.">
+			<p>Vérifiez votre connexion, puis rechargez la page.</p>
+		</Notice>
+	);
+}
