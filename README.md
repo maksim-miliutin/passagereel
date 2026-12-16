@@ -102,6 +102,8 @@ Le parcours tient en cinq adresses de page, toutes après le `#`, donc jamais en
 | `#ilevia/ligne/C3?sens=1&arret=…` | Une ligne dans un sens : la part à l'heure à un arrêt ou sur toute la ligne, dix passages dessinés, l'heure par heure, chaque arrêt sur le plan de la ligne. |
 | `#methode` | Comment on compte, avec les mêmes seuils que `src/passagereel/method.py` (un test vérifie qu'ils ne divergent pas). |
 
+Les couleurs sont celles des autres sites du même auteur, ScanJustif et Plafond : bleu marine pour ce qui agit, bleu ciel pour les fonds, encre sur papier bleuté. Le vert, l'orange et le gris ne veulent jamais dire autre chose que « à l'heure », « en retard » et « en avance ».
+
 La position garde cinq décimales, de quoi retrouver une porte. Le nom de l'adresse choisie reste en mémoire le temps de la visite : il n'est écrit ni dans l'adresse de la page ni sur l'appareil. Le texte parle de passages plutôt que de bus, puisque les mêmes pages servent aux trams et aux cars. Le caractère est Atkinson Hyperlegible Next (licence SIL OFL 1.1), servi par le site lui-même plutôt que par Google Fonts.
 
 Les arrêts proches d'une adresse se calculent dans le navigateur, à partir de `stops.json` : les arrêts à moins de 500 m à vol d'oiseau, du plus proche au plus loin, les poteaux d'un même nom à moins de 300 m l'un de l'autre comptant pour un seul arrêt. Chaque ligne n'est donnée qu'une fois, avec son arrêt le plus proche et les sens qui s'y arrêtent. Les distances sont des distances sur la carte, pas des trajets à pied : le site ne les change pas en minutes de marche qu'il ne peut pas vérifier.

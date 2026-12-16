@@ -1,18 +1,26 @@
-/* Style "plan de ligne": a line drawn as a rail with its stops, quiet greens,
-   one typeface made to be read by everyone, figures in tabular digits. */
+/* Style "plan de ligne": a line drawn as a rail with its stops, in the colours the
+   owner's other sites share (ScanJustif, Plafond): navy for what acts, sky blue
+   for grounds, ink on blue-white paper, one typeface made to be read by everyone,
+   figures in tabular digits. Green, orange and grey only ever mean on time, late
+   and early. */
 
 :root {
-	--bg: #f2f6f5;
+	--bg: #f2f6fb;
 	--card: #ffffff;
-	--ink: #10292b;
-	--muted: #3d5557;
-	--accent: #0d5c63;
-	--accent-dark: #083f44;
-	--rail: #8aa3a5;
-	--track: #e1e9e8;
-	--late: #a64708;
-	--other: #6b7f81;
-	--radius: 10px;
+	--ink: #0e1a2b;
+	--muted: #4a5a70;
+	--accent: #0b3a75;
+	--accent-dark: #002654;
+	--focus: #2563eb;
+	--rail: #7f93ad;
+	--rule: #d3dde9;
+	--track: #dce6f2;
+	--sky: #c5e1fa;
+	--sky-soft: #e8f2fd;
+	--ok: #17733d;
+	--late: #a34700;
+	--other: #5b6676;
+	--radius: 12px;
 
 	color-scheme: light;
 	font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
@@ -36,7 +44,7 @@ a:hover {
 }
 
 :focus-visible {
-	outline: 3px solid var(--accent);
+	outline: 3px solid var(--focus);
 	outline-offset: 2px;
 }
 
@@ -385,7 +393,6 @@ input[type="search"] {
 	text-align: right;
 	font-size: 1.25rem;
 	font-weight: 700;
-	color: var(--accent);
 }
 
 .hidden {
@@ -437,7 +444,7 @@ input[type="search"] {
 }
 
 .headline-value {
-	color: var(--accent);
+	white-space: nowrap;
 }
 
 .buses,
@@ -486,7 +493,7 @@ input[type="search"] {
 
 .hour-bar {
 	flex: 1;
-	background: var(--accent);
+	background: var(--ok);
 	border-radius: 3px 3px 0 0;
 }
 
@@ -633,7 +640,7 @@ input[type="search"] {
 }
 
 .bar span {
-	background: var(--accent);
+	background: var(--ok);
 }
 
 @media (min-width: 40rem) {
