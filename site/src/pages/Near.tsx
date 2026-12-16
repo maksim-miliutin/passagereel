@@ -13,6 +13,7 @@ import {
 import { useLoad } from "../load";
 import { EARLY, LATE, inMinutes } from "../method";
 import { type NearRow, type NearStop, type Point, RADIUS, closestRows, formatDistance, nearStops } from "../nearby";
+import { Icon } from "../icons";
 import { labelOf, rememberAround } from "../places";
 import { routeHash } from "../routes";
 import { Badge, Bar, Broken, Frame, Notice, Waiting } from "../ui";
@@ -38,7 +39,11 @@ export function Near({ network, at }: { network: string; at: Point })
 		return (
 			<Frame back={back}>
 				{absent
-					? <Notice title="Pas encore de chiffres pour ce réseau"><p><a href="#">Choisir un autre réseau</a></p></Notice>
+					? (
+						<Notice title="Pas encore de chiffres pour ce réseau" icon="clock">
+							<p><a href="#">Choisir un autre réseau</a></p>
+						</Notice>
+					)
 					: <Broken />}
 			</Frame>
 		);
@@ -69,14 +74,17 @@ function Around({ network, stops, at }: { network: Network; stops: Stops; at: Po
 				</p>
 			</div>
 			{closest.length > 0 && (
-				<Notice title={`Aucun arrêt suivi à moins de ${RADIUS} m`}>
+				<Notice title={`Aucun arrêt suivi à moins de ${RADIUS} m`} icon="stop">
 					<p>Voici le plus proche, à {formatDistance(closest[0]?.distance ?? 0)} à vol d'oiseau.</p>
 				</Notice>
 			)}
 			<ol className="rail">
 				<li className="rail-start">
-					<span className="rail-caption">Point de départ</span>
-					<strong>{label}</strong>
+					<Icon name="home" tile />
+					<span className="rail-start-text">
+						<span className="rail-caption">Point de départ</span>
+						<strong>{label}</strong>
+					</span>
 				</li>
 				{closestRows([...near, ...closest]).map(({ stop, rows }) => (
 					<StopLines key={stop.poles[0]?.id ?? stop.name} stop={stop} rows={rows} network={network} />

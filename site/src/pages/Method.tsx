@@ -1,5 +1,6 @@
 import { MIN_MEASURES } from "../figures";
 import { EARLY, FRESH, GAP, LATE, STALE, inMinutes } from "../method";
+import { Icon } from "../icons";
 import { RADIUS } from "../nearby";
 import { Frame, SOURCE } from "../ui";
 
@@ -8,7 +9,10 @@ export function Method()
 	return (
 		<Frame back={{ href: "#", label: "Accueil" }}>
 			<div className="lead">
-				<h1>Comment on compte</h1>
+				<div className="head">
+					<Icon name="clock" tile />
+					<h1>Comment on compte</h1>
+				</div>
 				<p>
 					Les choix ci-dessous sont ceux de PassageRéel, pas une norme officielle. Ils sont appliqués de la
 					même façon à toutes les lignes et à tous les réseaux.

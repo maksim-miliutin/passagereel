@@ -60,7 +60,7 @@ function Choose({ networks }: { networks: NetworkListing[] })
 function Empty()
 {
 	return (
-		<Notice title="Pas encore de chiffres">
+		<Notice title="Pas encore de chiffres" icon="clock">
 			<p>
 				Aucun réseau n'a encore de chiffres publiés. Ils apparaîtront ici après les premières journées de
 				collecte.

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import type { Paint } from "./figures";
+import { Icon, type IconName } from "./icons";
 import { badge } from "./paint";
 
 export const SOURCE = "https://github.com/maksim-miliutin/passagereel";
@@ -50,13 +51,27 @@ export function Bar({ value }: { value: number | null })
 	);
 }
 
-export function Notice({ title, children }: { title: string; children?: ReactNode })
+export function Notice({ title, icon, children }: { title: string; icon?: IconName; children?: ReactNode })
 {
 	return (
 		<section className="notice" role="status">
-			<h2>{title}</h2>
+			<div className="head">
+				{icon !== undefined && <Icon name={icon} tile />}
+				<h2>{title}</h2>
+			</div>
 			{children}
 		</section>
+	);
+}
+
+// A heading with the drawing of what the section is about.
+export function Head({ icon, children }: { icon: IconName; children: ReactNode })
+{
+	return (
+		<div className="head">
+			<Icon name={icon} tile />
+			<h2>{children}</h2>
+		</div>
 	);
 }
 
