@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { type NetworkListing, loadNetworks } from "../figures";
 import { useLoad } from "../load";
 import { routeHash } from "../routes";
+import { Scene } from "../scene";
 import { Broken, Frame, Notice, SOURCE, Waiting } from "../ui";
 
 export function Home()
@@ -11,6 +12,9 @@ export function Home()
 
 	return (
 		<Frame>
+			<div className="scene-card">
+				<Scene />
+			</div>
 			<div className="lead">
 				<h1>Votre bus est-il vraiment à l'heure ?</h1>
 				<p>
