@@ -138,6 +138,136 @@ input {
 	text-decoration: none;
 }
 
+/* The home picture. */
+.scene-card {
+	border-radius: 20px;
+	background: var(--sky-soft);
+	padding: 14px 10px 6px;
+	overflow: hidden;
+}
+
+.scene {
+	display: block;
+	width: 100%;
+	height: auto;
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.scene-ground {
+	stroke: var(--rail);
+	stroke-width: 2;
+}
+
+.scene-lane {
+	stroke: var(--sky);
+	stroke-width: 3;
+}
+
+.scene-line,
+.scene-body-line {
+	stroke: var(--accent);
+	stroke-width: 2.5;
+}
+
+.scene-line {
+	stroke-width: 3.5;
+}
+
+.scene-body {
+	fill: #ffffff;
+}
+
+.scene-band {
+	fill: var(--sky);
+}
+
+.scene-sign {
+	fill: #ffe17a;
+	stroke: var(--accent);
+	stroke-width: 1.5;
+}
+
+.scene-window,
+.scene-door,
+.scene-plate {
+	fill: var(--sky);
+	stroke: var(--accent);
+	stroke-width: 2;
+}
+
+.scene-door {
+	fill: #ffffff;
+}
+
+.scene-thin {
+	stroke: var(--accent);
+	stroke-width: 1.6;
+}
+
+.scene-face {
+	fill: #ffffff;
+	stroke: var(--accent);
+	stroke-width: 2.5;
+}
+
+.scene-hands,
+.scene-hands-small {
+	stroke: var(--accent-dark);
+	stroke-width: 2.6;
+}
+
+.scene-hands-small {
+	stroke-width: 2;
+}
+
+.scene-hub {
+	fill: #ffe17a;
+	stroke: var(--accent-dark);
+	stroke-width: 1.4;
+}
+
+.scene-tyre {
+	fill: var(--accent-dark);
+}
+
+.scene-rim {
+	fill: #ffffff;
+}
+
+.scene-clock {
+	fill: #ffe17a;
+}
+
+.scene-bolt {
+	fill: var(--accent-dark);
+}
+
+/* The one moving thing on the site: the bus rolls in once, its wheels turning,
+   and the hands of the wheel clock come to rest four minutes after the stop's. */
+.scene-bus {
+	animation: roll-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards;
+}
+
+.scene-wheel {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: turn 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards;
+}
+
+@keyframes roll-in {
+	from {
+		transform: translateX(-120px);
+	}
+}
+
+@keyframes turn {
+	from {
+		transform: rotate(-540deg);
+	}
+}
+
 .icon {
 	flex: none;
 	width: 1.25rem;
@@ -752,5 +882,10 @@ input[type="search"] {
 @media (prefers-reduced-motion: reduce) {
 	* {
 		scroll-behavior: auto !important;
+	}
+
+	.scene-bus,
+	.scene-wheel {
+		animation: none;
 	}
 }
