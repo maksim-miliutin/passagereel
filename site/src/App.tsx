@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Home } from "./pages/Home";
+import { Method } from "./pages/Method";
 import { parseRoute } from "./routes";
 import { Frame, Notice } from "./ui";
 
@@ -26,6 +27,8 @@ export function App()
 	{
 		case "home":
 			return <Home />;
+		case "method":
+			return <Method />;
 		default:
 			return <Missing />;
 	}

@@ -1,0 +1,108 @@
+import { MIN_MEASURES } from "../figures";
+import { EARLY, FRESH, GAP, LATE, STALE, inMinutes } from "../method";
+import { RADIUS } from "../nearby";
+import { Frame, SOURCE } from "../ui";
+
+export function Method()
+{
+	return (
+		<Frame back={{ href: "#", label: "Accueil" }}>
+			<div className="lead">
+				<h1>Comment on compte</h1>
+				<p>
+					Les choix ci-dessous sont ceux de PassageRéel, pas une norme officielle. Ils sont appliqués de la
+					même façon à toutes les lignes et à tous les réseaux.
+				</p>
+			</div>
+
+			<section className="prose">
+				<h2>Ce qui est comparé</h2>
+				<p>
+					Pour chaque passage prévu par l'horaire publié du réseau (GTFS), PassageRéel garde l'heure que le
+					réseau annonce dans son flux temps réel (GTFS-RT) au moment du passage. Ce sont les heures que
+					l'exploitant annonce, pas une mesure faite au bord de la route.
+				</p>
+			</section>
+
+			<section className="prose">
+				<h2>À l'heure, en avance, en retard</h2>
+				<ul>
+					<li>
+						<strong>À l'heure</strong> : au plus {inMinutes(EARLY)} d'avance et au plus {inMinutes(LATE)} de
+						retard.
+					</li>
+					<li>
+						<strong>En avance</strong> : plus de {inMinutes(EARLY)} d'avance.
+					</li>
+					<li>
+						<strong>En retard</strong> : plus de {inMinutes(LATE)} de retard.
+					</li>
+				</ul>
+				<p>
+					La part à l'heure se calcule sur les seuls passages mesurés. Les courses et les arrêts supprimés
+					sont comptés à part.
+				</p>
+			</section>
+
+			<section className="prose">
+				<h2>Ce qui ne compte pas comme une mesure</h2>
+				<ul>
+					<li>
+						Un passage dont le flux ne dit rien reste <strong>sans données</strong>.
+					</li>
+					<li>
+						Une course qui reprend l'horaire à la seconde près sur tous ses arrêts est comptée sans données :
+						le flux semble recopier l'horaire au lieu de suivre le véhicule.
+					</li>
+					<li>
+						Quand un arrêt sort du flux avant son heure, la dernière heure annoncée n'est retenue que si elle a
+						été donnée au plus {inMinutes(FRESH)} avant.
+					</li>
+					<li>
+						Un flux dont l'heure de publication date de plus de {inMinutes(STALE)} est ignoré.
+					</li>
+					<li>
+						Un passage prévu pendant que le collecteur ne lisait pas le flux (plus de {inMinutes(GAP)} entre
+						deux lectures) n'entre dans aucun compte.
+					</li>
+				</ul>
+			</section>
+
+			<section className="prose">
+				<h2>Ce que montrent les pages</h2>
+				<ul>
+					<li>Les 30 derniers jours, et tout depuis le début de la collecte.</li>
+					<li>Les jours de semaine, le samedi et le dimanche à part, heure par heure, à l'heure locale.</li>
+					<li>
+						Avec moins de {MIN_MEASURES} passages mesurés, le site n'affiche pas de pourcentage : il dirait plus
+						sur le hasard que sur la ligne.
+					</li>
+					<li>
+						La part des passages avec des données reçues est toujours donnée à côté, pour savoir sur quoi
+						repose un pourcentage.
+					</li>
+				</ul>
+			</section>
+
+			<section className="prose">
+				<h2>Votre adresse</h2>
+				<p>
+					« Me localiser » utilise la position de votre appareil pour trouver les arrêts à moins de {RADIUS}&nbsp;m à
+					vol d'oiseau ; elle n'est envoyée nulle part. Un nom d'arrêt se cherche aussi sur l'appareil. Une
+					adresse tapée, et rien d'autre, est envoyée au service de géocodage de la Géoplateforme de l'IGN
+					pour la situer, à partir de trois lettres.
+				</p>
+			</section>
+
+			<section className="prose">
+				<h2>Sources et licences</h2>
+				<p>
+					Horaires et flux temps réel : données ouvertes des réseaux, publiées sur transport.data.gouv.fr, sous
+					la licence de chaque réseau. Adresses : Base Adresse Nationale, Licence Ouverte. Le code de
+					PassageRéel est libre, sous licence AGPL-3.0 ou ultérieure : <a href={SOURCE}>code source et
+					historique</a>.
+				</p>
+			</section>
+		</Frame>
+	);
+}
