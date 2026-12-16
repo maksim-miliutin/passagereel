@@ -197,7 +197,7 @@ function Buses({ counts }: { counts: Counts })
 	}
 
 	const fills = [
-		...Array<string>(ten.onTime).fill("var(--accent)"),
+		...Array<string>(ten.onTime).fill("var(--ok)"),
 		...Array<string>(ten.late).fill("var(--late)"),
 		...Array<string>(ten.early).fill("var(--other)"),
 	];
@@ -221,7 +221,7 @@ function Buses({ counts }: { counts: Counts })
 				))}
 			</div>
 			<ul className="legend">
-				<li><span style={{ background: "var(--accent)" }} />{formatShare(onTimeShare(counts))} à l'heure</li>
+				<li><span style={{ background: "var(--ok)" }} />{formatShare(onTimeShare(counts))} à l'heure</li>
 				<li>
 					<span style={{ background: "var(--late)" }} />
 					{formatShare(share(counts.late, counts.measured))} avec plus de {inMinutes(LATE)} de retard

@@ -16,19 +16,19 @@ describe("line badges", () =>
 
 	test("without a text colour, the more readable of white and dark is chosen", () =>
 	{
-		expect(badge({ color: "#f2d300", text_color: null }).text).toBe("#10292b");
+		expect(badge({ color: "#f2d300", text_color: null }).text).toBe("#0e1a2b");
 		expect(badge({ color: "#0b5c8f", text_color: null }).text).toBe("#ffffff");
 	});
 
 	test("a text colour that cannot be read on its background is replaced", () =>
 	{
-		expect(badge({ color: "#ffffff", text_color: "#fafafa" }).text).toBe("#10292b");
+		expect(badge({ color: "#ffffff", text_color: "#fafafa" }).text).toBe("#0e1a2b");
 	});
 
 	test("contrast follows WCAG: black on white is 21 to 1, a colour with itself 1 to 1", () =>
 	{
 		expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
 		expect(contrast("#ffffff", "#000000")).toBeCloseTo(21, 5);
-		expect(contrast("#0d5c63", "#0d5c63")).toBe(1);
+		expect(contrast("#0b3a75", "#0b3a75")).toBe(1);
 	});
 });

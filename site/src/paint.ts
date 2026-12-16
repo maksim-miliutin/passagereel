@@ -8,10 +8,10 @@ export type Badge = {
 	text: string;
 };
 
-export const PLAIN: Badge = { background: "#0d5c63", text: "#ffffff" };
+export const PLAIN: Badge = { background: "#0b3a75", text: "#ffffff" };
 
 const LIGHT = "#ffffff";
-const DARK = "#10292b";
+const DARK = "#0e1a2b";
 
 // WCAG asks 3:1 for large bold text, which a badge is.
 const READABLE = 3;
