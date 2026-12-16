@@ -95,7 +95,7 @@ function Around({ network, stops, at }: { network: Network; stops: Stops; at: Po
 				{" "}{inMinutes(LATE)} de retard. Chaque ligne apparaît à l'arrêt le plus proche où elle passe, à vol
 				d'oiseau. <a href="#methode">Comment on compte</a>
 			</p>
-			<p className="aside">Données : {network.name}, {network.licence}.</p>
+			<p className="aside">Données&nbsp;: {network.name}, {network.licence}.</p>
 		</>
 	);
 }
