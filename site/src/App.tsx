@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 import { Home } from "./pages/Home";
 import { Method } from "./pages/Method";
+import { Near } from "./pages/Near";
+import { Where } from "./pages/Where";
 import { parseRoute } from "./routes";
 import { Frame, Notice } from "./ui";
 
@@ -29,6 +31,10 @@ export function App()
 			return <Home />;
 		case "method":
 			return <Method />;
+		case "network":
+			return <Where network={route.network} />;
+		case "near":
+			return <Near network={route.network} at={route.at} />;
 		default:
 			return <Missing />;
 	}
