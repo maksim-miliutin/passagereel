@@ -2,7 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
-import { Icon, type IconName, SHAPES } from "./icons";
+import favicon from "../public/favicon.svg?raw";
+import { Icon, type IconName, Mark, SHAPES } from "./icons";
 
 const NAMES = Object.keys(SHAPES) as IconName[];
 // Absolute and relative moves, lines, curves and arcs: what the drawings use.
@@ -48,3 +49,17 @@ describe("drawings", () =>
 		expect(renderToStaticMarkup(createElement(Icon, { name: "home" }))).toContain('class="icon"');
 	});
 });
+
+test("the mark on the page is the favicon, line for line", () =>
+{
+	// Two copies of one drawing: this keeps them from drifting apart.
+	const icon = favicon.replace(/ xmlns="[^"]*"/u, "");
+	const mark = renderToStaticMarkup(createElement(Mark, { size: 30 })).replace(/ (width|height)="30"/gu, "");
+	const numbers = (svg: string) => (svg.match(/-?\d*\.?\d+/gu) ?? []).map(Number).sort((a, b) => a - b);
+	const colours = (svg: string) =>
+		[...new Set((svg.match(/#[0-9a-f]{6}|#fff\b/giu) ?? []).map((c) => c.toLowerCase().replace(/^#fff$/u, "#ffffff")))].sort();
+
+	expect(numbers(mark)).toEqual(numbers(icon));
+	expect(colours(mark)).toEqual(colours(icon));
+});
+
