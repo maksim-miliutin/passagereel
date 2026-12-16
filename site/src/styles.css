@@ -184,6 +184,20 @@ button.quiet {
 	gap: 8px;
 }
 
+.prose {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.prose ul {
+	margin: 0;
+	padding-left: 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
 .waiting {
 	color: var(--muted);
 }
