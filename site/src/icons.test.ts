@@ -13,9 +13,9 @@ describe("drawings", () =>
 {
 	test.each(NAMES)("%s is a line on a 24 grid, with nothing a browser would refuse", (name) =>
 	{
-		const shape: { fill?: string; line: string; solid?: string } = SHAPES[name];
+		const shape: { fill?: string; light?: string; accent?: string; line: string; solid?: string } = SHAPES[name];
 
-		for (const d of [shape.fill, shape.line, shape.solid])
+		for (const d of [shape.fill, shape.light, shape.accent, shape.line, shape.solid])
 		{
 			if (d !== undefined)
 			{
@@ -43,10 +43,21 @@ describe("drawings", () =>
 		expect(html).not.toContain("aria-hidden");
 	});
 
-	test("only a tile draws the pale ground under the line", () =>
+	test("a tile sets its own class, a drawing beside words does not", () =>
 	{
 		expect(renderToStaticMarkup(createElement(Icon, { name: "home", tile: true }))).toContain("icon icon-tile");
 		expect(renderToStaticMarkup(createElement(Icon, { name: "home" }))).toContain('class="icon"');
+	});
+
+	test.each(NAMES)("%s keeps the layers in one order: body, glass, light, line, solid parts", (name) =>
+	{
+		const html = renderToStaticMarkup(createElement(Icon, { name }));
+		const order = ["icon-fill", "icon-light", "icon-accent", "icon-line", "icon-solid"]
+			.map((layer) => html.indexOf(`"${layer}"`))
+			.filter((at) => at >= 0);
+
+		expect(order.length).toBeGreaterThanOrEqual(2);
+		expect([...order].sort((a, b) => a - b)).toEqual(order);
 	});
 });
 

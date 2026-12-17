@@ -26,7 +26,7 @@ import { EARLY, LATE, inMinutes } from "../method";
 import { lastAround } from "../places";
 import { routeHash } from "../routes";
 import { DAY_TYPES, dayTypes, directionTotal, hours, pickDirection, sameStop, stopTotal, tenBuses } from "../tally";
-import { Icon } from "../icons";
+import { Icon, SMALL_BUS } from "../icons";
 import { Badge, Bar, Broken, Frame, Head, Notice, Waiting } from "../ui";
 
 type Props = { network: string; line: string; direction: number | null; stop: string | null };
@@ -223,13 +223,17 @@ function Buses({ counts }: { counts: Counts })
 				aria-label={`${ten.onTime} à l'heure, ${ten.late} en retard, ${ten.early} en avance, sur 10`}
 			>
 				{fills.map((fill, index) => (
-					<svg key={index} viewBox="4 2.2 16 19.4" aria-hidden="true" focusable="false">
-						<path d="M8 3h8a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill={fill} />
-						<path d="M7.8 18v2.6M16.2 18v2.6" stroke={fill} strokeWidth="2" strokeLinecap="round" />
-						<path d="M9 5.3h6" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.2" strokeLinecap="round" />
-						<rect x="7.2" y="7.4" width="9.6" height="5.7" rx="1.2" fill="#ffffff" fillOpacity="0.9" />
-						<circle cx="8.6" cy="15.4" r="1" fill="#ffffff" fillOpacity="0.9" />
-						<circle cx="15.4" cy="15.4" r="1" fill="#ffffff" fillOpacity="0.9" />
+					<svg key={index} viewBox={SMALL_BUS.viewBox} aria-hidden="true" focusable="false">
+						<path d={SMALL_BUS.mirror} fill="none" stroke={fill} strokeWidth="1.6" strokeLinecap="round" />
+						<path d={SMALL_BUS.body} fill={fill} />
+						<path d={SMALL_BUS.glass} fill="#ffffff" fillOpacity="0.95" />
+						<path d={SMALL_BUS.pillars} stroke={fill} strokeWidth="1.2" />
+						{SMALL_BUS.wheels.map((x) => (
+							<g key={x}>
+								<circle cx={x} cy={SMALL_BUS.axle} r="3.7" fill="var(--ink)" />
+								<circle cx={x} cy={SMALL_BUS.axle} r="1.4" fill="#ffffff" />
+							</g>
+						))}
 					</svg>
 				))}
 			</div>
