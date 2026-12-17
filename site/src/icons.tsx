@@ -163,13 +163,13 @@ export function Mark({ size }: { size: number })
 				d="M10 24.4V7.6h6.2a5.4 5.4 0 0 1 0 10.8H10"
 				fill="none"
 				stroke="#fff"
-				strokeWidth="3"
+				strokeWidth="2.4"
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
-			<circle cx="10" cy="7.6" r="2.3" fill="#002654" stroke="#fff" strokeWidth="1.6" />
-			<circle cx="10" cy="24.4" r="2.3" fill="#002654" stroke="#fff" strokeWidth="1.6" />
-			<circle cx="21.6" cy="13" r="3" fill="#ffe17a" stroke="#002654" strokeWidth="1.4" />
+			<circle cx="10" cy="7.6" r="2.1" fill="#002654" stroke="#fff" strokeWidth="1.3" />
+			<circle cx="10" cy="24.4" r="2.1" fill="#002654" stroke="#fff" strokeWidth="1.3" />
+			<circle cx="21.6" cy="13" r="2.7" fill="#ffe17a" stroke="#002654" strokeWidth="1.2" />
 		</svg>
 	);
 }
