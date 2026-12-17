@@ -49,18 +49,20 @@ a:hover {
 	outline-offset: 2px;
 }
 
+/* Headings one step lighter than bold, so that the page reads calm. */
 h1,
 h2 {
 	margin: 0;
 	line-height: 1.2;
+	font-weight: 600;
 }
 
 h1 {
-	font-size: 1.75rem;
+	font-size: 1.625rem;
 }
 
 h2 {
-	font-size: 1.25rem;
+	font-size: 1.125rem;
 }
 
 p {
@@ -143,7 +145,7 @@ input {
 .scene-card {
 	border-radius: 20px;
 	background: var(--sky-soft);
-	padding: 14px 10px 6px;
+	padding: 10px 10px 4px;
 	overflow: hidden;
 }
 
@@ -158,22 +160,22 @@ input {
 
 .scene-ground {
 	stroke: var(--rail);
-	stroke-width: 2;
+	stroke-width: 1.5;
 }
 
 .scene-lane {
 	stroke: var(--sky);
-	stroke-width: 3;
+	stroke-width: 2.2;
 }
 
 .scene-line,
 .scene-body-line {
 	stroke: var(--accent);
-	stroke-width: 2.5;
+	stroke-width: 1.75;
 }
 
 .scene-line {
-	stroke-width: 3.5;
+	stroke-width: 2.4;
 }
 
 .scene-body {
@@ -190,38 +192,38 @@ input {
 
 .scene-sign-text {
 	stroke: var(--sun);
-	stroke-width: 1.6;
+	stroke-width: 1.3;
 }
 
 .scene-headlight {
 	stroke: var(--sun);
-	stroke-width: 3;
+	stroke-width: 2.4;
 }
 
 .scene-pod {
 	fill: #ffffff;
 	stroke: var(--accent);
-	stroke-width: 2.5;
+	stroke-width: 1.5;
 }
 
 .scene-window,
 .scene-plate {
 	fill: var(--sky);
 	stroke: var(--accent);
-	stroke-width: 2.5;
+	stroke-width: 1.5;
 }
 
 .scene-plate {
-	stroke-width: 2;
+	stroke-width: 1.4;
 }
 
 .scene-door-split {
 	stroke: #ffffff;
-	stroke-width: 2;
+	stroke-width: 1.4;
 }
 .scene-mirror-arm {
 	stroke: var(--accent);
-	stroke-width: 2.5;
+	stroke-width: 1.6;
 }
 
 .scene-mirror {
@@ -230,29 +232,29 @@ input {
 
 .scene-thin {
 	stroke: var(--accent);
-	stroke-width: 1.6;
+	stroke-width: 1.1;
 }
 
 .scene-face {
 	fill: #ffffff;
 	stroke: var(--accent);
-	stroke-width: 2.5;
+	stroke-width: 1.75;
 }
 
 .scene-hands,
 .scene-hands-small {
 	stroke: var(--accent-dark);
-	stroke-width: 2.6;
+	stroke-width: 2;
 }
 
 .scene-hands-small {
-	stroke-width: 2;
+	stroke-width: 1.5;
 }
 
 .scene-hub {
 	fill: var(--sun);
 	stroke: var(--accent-dark);
-	stroke-width: 1.4;
+	stroke-width: 1.1;
 }
 
 .scene-tyre {
@@ -303,7 +305,7 @@ input {
 	height: 1.25rem;
 	fill: none;
 	stroke: currentColor;
-	stroke-width: 1.6;
+	stroke-width: 1.25;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
@@ -339,11 +341,11 @@ button:not(.quiet) .icon .icon-light {
 }
 
 .icon-tile {
-	width: 2.75rem;
-	height: 2.75rem;
-	padding: 0.4rem;
+	width: 2.375rem;
+	height: 2.375rem;
+	padding: 0.3rem;
 	box-sizing: border-box;
-	border-radius: 0.8rem;
+	border-radius: 0.7rem;
 	background: var(--sky-soft);
 	color: var(--accent);
 }
@@ -351,7 +353,7 @@ button:not(.quiet) .icon .icon-light {
 .head {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 10px;
 }
 
 .page {
@@ -359,7 +361,7 @@ button:not(.quiet) .icon .icon-light {
 	padding: 8px 20px 24px;
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: 16px;
 }
 
 .foot {
@@ -411,7 +413,7 @@ button:not(.quiet) .icon .icon-light {
 .card {
 	background: var(--card);
 	border-radius: var(--radius);
-	padding: 16px;
+	padding: 14px;
 }
 
 .choose {
@@ -458,7 +460,7 @@ button.quiet {
 .notice {
 	background: var(--card);
 	border-radius: var(--radius);
-	padding: 16px;
+	padding: 14px;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -712,7 +714,7 @@ input[type="search"] {
 }
 
 .line-head h1 {
-	font-size: 1.375rem;
+	font-size: 1.25rem;
 }
 
 .controls {
@@ -760,6 +762,7 @@ input[type="search"] {
 	font-size: 3.25rem;
 	line-height: 1.05;
 	letter-spacing: -0.01em;
+	font-weight: 600;
 }
 
 .verdict-thin {
@@ -777,8 +780,8 @@ input[type="search"] {
 .bus-row {
 	display: grid;
 	grid-template-columns: repeat(5, minmax(0, 1fr));
-	gap: 10px 12px;
-	max-width: 24rem;
+	gap: 8px 12px;
+	max-width: 19rem;
 }
 
 .bus-row svg {
@@ -971,7 +974,7 @@ input[type="search"] {
 
 @media (min-width: 40rem) {
 	h1 {
-		font-size: 2rem;
+		font-size: 1.875rem;
 	}
 }
 

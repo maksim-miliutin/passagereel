@@ -50,7 +50,7 @@ const TICKS = [0, 1, 2, 3].map((q) =>
 export function Scene()
 {
 	return (
-		<svg className="scene" viewBox="0 0 340 150" aria-hidden="true" focusable="false">
+		<svg className="scene" viewBox="0 14 340 134" aria-hidden="true" focusable="false">
 			<path className="scene-ground" d="M10 129h320" />
 			<path className="scene-lane" d="M24 138h18M64 138h18M104 138h18M144 138h18M184 138h18M224 138h18M264 138h18M304 138h18" />
 

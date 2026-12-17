@@ -224,10 +224,10 @@ function Buses({ counts }: { counts: Counts })
 			>
 				{fills.map((fill, index) => (
 					<svg key={index} viewBox={SMALL_BUS.viewBox} aria-hidden="true" focusable="false">
-						<path d={SMALL_BUS.mirror} fill="none" stroke={fill} strokeWidth="1.6" strokeLinecap="round" />
+						<path d={SMALL_BUS.mirror} fill="none" stroke={fill} strokeWidth="1.2" strokeLinecap="round" />
 						<path d={SMALL_BUS.body} fill={fill} />
 						<path d={SMALL_BUS.glass} fill="#ffffff" fillOpacity="0.95" />
-						<path d={SMALL_BUS.pillars} stroke={fill} strokeWidth="1.2" />
+						<path d={SMALL_BUS.pillars} stroke={fill} strokeWidth="0.9" />
 						{SMALL_BUS.wheels.map((x) => (
 							<g key={x}>
 								<circle cx={x} cy={SMALL_BUS.axle} r="3.7" fill="var(--ink)" />
