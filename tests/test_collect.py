@@ -1,6 +1,8 @@
 import json
+import sqlite3
 import urllib.error
 from collections.abc import Iterator
+from contextlib import closing
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -11,6 +13,7 @@ from samples import GTFS, moment, write_gtfs
 
 from passagereel.collect import SCHEDULE_CHECK, SCHEDULE_RETRY, Collector, Web
 from passagereel.networks import Network
+from passagereel.replay import replay
 from passagereel.store import Store
 
 NET = Network("test", "Test", "https://x.test/gtfs.zip", "https://x.test/rt", "LO 2.0", "")
@@ -242,3 +245,23 @@ def test_each_network_is_read_at_its_own_interval_unless_one_is_forced(
     polls = other.watched("slow", 0, 2**40)
     other.close()
     assert len(polls) == 4
+
+
+def test_replay_preserves_poll_times(tmp_path: Path) -> None:
+    database = tmp_path / "export.sqlite"
+    with closing(sqlite3.connect(database)) as source:
+        source.execute("CREATE TABLE snapshot (received_at INTEGER, payload BLOB)")
+        source.executemany(
+            "INSERT INTO snapshot VALUES (?, ?)",
+            [(START + 59, feed(60)), (START, feed(30)), (START + 120, None)],
+        )
+        source.commit()
+
+    data = tmp_path / "replayed"
+    schedule = write_gtfs(tmp_path, GTFS)
+    replay(database, schedule, data)
+    with closing(Store(data / "live.sqlite")) as store:
+        times = store.db.execute("SELECT received_at FROM poll ORDER BY received_at")
+        assert times.fetchall() == [(START,), (START + 59,)]
+    with pytest.raises(FileExistsError):
+        replay(database, schedule, data)
