@@ -17,6 +17,7 @@
 	--track: #dce6f2;
 	--sky: #c5e1fa;
 	--sky-soft: #e8f2fd;
+	--sun: #ffe17a;
 	--ok: #17733d;
 	--late: #a34700;
 	--other: #5b6676;
@@ -184,21 +185,47 @@ input {
 }
 
 .scene-sign {
-	fill: #ffe17a;
+	fill: var(--accent);
+}
+
+.scene-sign-text {
+	stroke: var(--sun);
+	stroke-width: 1.6;
+}
+
+.scene-headlight {
+	stroke: var(--sun);
+	stroke-width: 3;
+}
+
+.scene-pod {
+	fill: #ffffff;
 	stroke: var(--accent);
-	stroke-width: 1.5;
+	stroke-width: 2.5;
 }
 
 .scene-window,
-.scene-door,
 .scene-plate {
 	fill: var(--sky);
 	stroke: var(--accent);
+	stroke-width: 2.5;
+}
+
+.scene-plate {
 	stroke-width: 2;
 }
 
-.scene-door {
-	fill: #ffffff;
+.scene-door-split {
+	stroke: #ffffff;
+	stroke-width: 2;
+}
+.scene-mirror-arm {
+	stroke: var(--accent);
+	stroke-width: 2.5;
+}
+
+.scene-mirror {
+	fill: var(--accent);
 }
 
 .scene-thin {
@@ -223,7 +250,7 @@ input {
 }
 
 .scene-hub {
-	fill: #ffe17a;
+	fill: var(--sun);
 	stroke: var(--accent-dark);
 	stroke-width: 1.4;
 }
@@ -237,7 +264,7 @@ input {
 }
 
 .scene-clock {
-	fill: #ffe17a;
+	fill: var(--sun);
 }
 
 .scene-bolt {
@@ -268,41 +295,57 @@ input {
 	}
 }
 
+/* The layers of a drawing keep one meaning everywhere: sky for the body of a
+   thing, white for glass and paper, yellow for what lights up or tells the time. */
 .icon {
 	flex: none;
 	width: 1.25rem;
 	height: 1.25rem;
 	fill: none;
 	stroke: currentColor;
-	stroke-width: 1.5;
+	stroke-width: 1.6;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
 
+.icon .icon-fill,
+.icon .icon-light,
+.icon .icon-accent,
+.icon .icon-solid {
+	stroke: none;
+}
+
 .icon .icon-fill {
-	display: none;
+	fill: var(--sky);
+}
+
+.icon .icon-light {
+	fill: #ffffff;
+}
+
+.icon .icon-accent {
+	fill: var(--sun);
 }
 
 .icon .icon-solid {
 	fill: currentColor;
-	stroke: none;
 }
 
-/* A drawing on its tile: navy line over a pale fill, on sky blue. */
+/* On a navy button the line turns white: the body and the glass step back so
+   that it stays readable, and only the yellow keeps its colour. */
+button:not(.quiet) .icon .icon-fill,
+button:not(.quiet) .icon .icon-light {
+	fill: none;
+}
+
 .icon-tile {
-	width: 2.6rem;
-	height: 2.6rem;
-	padding: 0.45rem;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0.4rem;
 	box-sizing: border-box;
-	border-radius: 0.75rem;
+	border-radius: 0.8rem;
 	background: var(--sky-soft);
 	color: var(--accent);
-}
-
-.icon-tile .icon-fill {
-	display: inline;
-	fill: #ffffff;
-	fill-opacity: 0.75;
 }
 
 .head {
@@ -730,11 +773,18 @@ input[type="search"] {
 	gap: 12px;
 }
 
+/* Ten passages as ten buses, in two rows of five: large enough to be buses. */
 .bus-row {
 	display: grid;
-	grid-template-columns: repeat(10, minmax(0, 1fr));
-	gap: 4px;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 10px 12px;
 	max-width: 24rem;
+}
+
+.bus-row svg {
+	display: block;
+	width: 100%;
+	height: auto;
 }
 
 .legend {

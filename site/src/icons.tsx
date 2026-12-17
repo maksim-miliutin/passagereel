@@ -1,56 +1,127 @@
-// The drawings of the site, in the grammar of the owner's other sites (ScanJustif,
-// Plafond): a 24 unit grid, one 1.5 stroke with round ends, a pale fill under the
-// line, on a tile of sky blue.
+// The drawings of the site. Each is coloured in like a transit sign, in layers
+// that always mean the same thing: sky blue for the body of a thing, white for
+// glass and paper, yellow for what lights up or tells the time (as the clock in
+// the mark), and over them one navy line with round ends on a 24 unit grid.
 
 type Shape = {
-	fill?: string; // the pale ground under the line
+	fill?: string; // the body, sky blue
+	light?: string; // glass and paper, white
+	accent?: string; // what lights up or tells the time, yellow
 	line: string;
 	solid?: string; // small parts drawn full, in the colour of the line
 };
 
-const dot = (x: number, y: number, r: number): string =>
-	`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+// Two decimals at most, so that the paths stay short and readable.
+const n = (value: number): string => String(Math.round(value * 100) / 100);
 
-const ring = (x: number, y: number, r: number): string =>
-	`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const dot = (x: number, y: number, r: number): string =>
+	`M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0z`;
+
+// A rounded rectangle, closed, from its top left corner.
+const box = (x: number, y: number, w: number, h: number, r: number): string =>
+	`M${n(x + r)} ${n(y)}h${n(w - 2 * r)}a${n(r)} ${n(r)} 0 0 1 ${n(r)} ${n(r)}v${n(h - 2 * r)}` +
+	`a${n(r)} ${n(r)} 0 0 1 ${n(-r)} ${n(r)}h${n(-(w - 2 * r))}a${n(r)} ${n(r)} 0 0 1 ${n(-r)} ${n(-r)}` +
+	`v${n(-(h - 2 * r))}a${n(r)} ${n(r)} 0 0 1 ${n(r)} ${n(-r)}z`;
+
+// The bus seen from the side, as on the home page: one band of glass that
+// drops into the windscreen, the mirror hanging forward from the roof, and the
+// bottom edge stopping where each wheel begins.
+const BUS_BODY = "M4 6.6h13.8c2 0 3.6 1.4 3.8 3.4l.5 5.4a1.6 1.6 0 0 1-1.6 1.8H3.6A1.6 1.6 0 0 1 2 15.6V8.6a2 2 0 0 1 2-2z";
+const BUS_EDGE =
+	"M4.6 17.2h-1A1.6 1.6 0 0 1 2 15.6V8.6a2 2 0 0 1 2-2h13.8c2 0 3.6 1.4 3.8 3.4l.5 5.4a1.6 1.6 0 0 1-1.6 1.8h-1.1M14.6 17.2H9.4";
+const BUS_GLASS = "M4.2 9h15.4c.6 0 1.1.4 1.2 1l.5 4.6h-1.9a.6.6 0 0 1-.6-.6v-1.6H4.2z";
+
+// The same bus, drawn full in one colour for the row of ten passages: its
+// body, the glass and doors in white, and where its wheels sit.
+export const SMALL_BUS = {
+	viewBox: "0 0 49 25",
+	body: "M4 2.6h36c3.2 0 5.6 2.2 5.9 5.4l.6 8.4a2.4 2.4 0 0 1-2.4 2.6h-4.5a4.7 4.7 0 0 0-9.4 0H17.8a4.7 4.7 0 0 0-9.4 0H3.6a2.2 2.2 0 0 1-2.2-2.2V5a2.4 2.4 0 0 1 2.6-2.4z",
+	glass: "M3.6 5.2h32.6v5.2H3.6zM37.6 5.2h4v12h-4zM42.8 5.2h.4c.9 0 1.6.7 1.7 1.6l.6 6.6h-2.7z",
+	pillars: "M14.4 5.2v5.2M25.4 5.2v5.2",
+	mirror: "M40.6 3c2.6-1.6 5.6-1 6 1.8v1.6",
+	wheels: [13.1, 35.1],
+	axle: 19,
+};
+
+const HOUSE = "M4.8 11.2 12 4.8l7.2 6.4v7.8c0 .7-.5 1.2-1.2 1.2H6c-.7 0-1.2-.5-1.2-1.2z";
+const HOUSE_DOOR = "M7.8 20.2v-5.4c0-.6.4-1 1-1h1.8c.6 0 1 .4 1 1v5.4";
+const HOUSE_WINDOW = box(13.4, 12.6, 3.6, 3.4, 0.7);
+const STOP_FLAG = box(5.6, 2.6, 12.8, 7.2, 2);
+const STOP_TIMES = box(13.2, 12.4, 4.6, 5.6, 1);
+const CALENDAR = box(4, 5.6, 16, 14.6, 2.4);
+const CALENDAR_DAY = box(14.4, 15.2, 3.2, 3.2, 0.8);
 
 export const SHAPES = {
-	// The pole of a stop, its sign at the top.
+	// A French stop pole: the flag with a line badge and the name of the stop,
+	// and the frame of its timetable on the pole.
 	stop: {
-		fill: "M8.6 2.8h6.8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8.6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z",
-		line: "M8.6 2.8h6.8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8.6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM12 10.8V21M9 21.2h6M9.4 5.6h5.2M9.4 8h3.2",
+		fill: STOP_FLAG,
+		accent: STOP_TIMES,
+		line: `${STOP_FLAG}M12.6 5.2h3.2M12.6 7.2h1.8M12 9.8v11.4M9.2 21.2h5.6${STOP_TIMES}`,
+		solid: box(7.7, 4.4, 3.4, 3.6, 0.8),
 	},
+	// Home, a light on in the window.
 	home: {
-		fill: "M4.8 10.6 12 4.4l7.2 6.2v8.6c0 .7-.5 1.2-1.2 1.2H6c-.7 0-1.2-.5-1.2-1.2z",
-		line: "M4.8 10.6 12 4.4l7.2 6.2v8.6c0 .7-.5 1.2-1.2 1.2H6c-.7 0-1.2-.5-1.2-1.2zM10 20.4v-4.6c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v4.6",
+		fill: HOUSE,
+		light: "M8.8 13.8h1.8c.6 0 1 .4 1 1v5.4H7.8v-5.4c0-.6.4-1 1-1z",
+		accent: HOUSE_WINDOW,
+		line: `${HOUSE}${HOUSE_DOOR}${HOUSE_WINDOW}`,
 	},
+	// You are here: the yellow point in the middle of the sight.
 	locate: {
-		fill: dot(12, 12, 6.6),
-		line: `${ring(12, 12, 6.6)}${ring(12, 12, 2.3)}M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8`,
+		fill: dot(12, 12, 6.8),
+		accent: dot(12, 12, 2.6),
+		line: `M${n(5.2)} 12a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0-13.6 0${"M9.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"}M12 2.4v2.8M12 18.8v2.8M2.4 12h2.8M18.8 12h2.8`,
 	},
-	// Two directions on parallel tracks.
+	// Out to the terminus and back: the loop at the end of a line.
 	swap: {
-		line: "M4.5 8.5h13M14.5 5.5l3 3-3 3M19.5 15.5h-13M9.5 12.5l-3 3 3 3",
+		fill: "M4.2 7.4h10.2a4.8 4.8 0 0 1 0 9.6H4.2z",
+		line: "M4.2 4.8v5.2M4.2 7.4h10.2a4.8 4.8 0 0 1 0 9.6H5M8 14l-3 3 3 3",
 	},
+	// A page of days under a navy band, the chosen day in yellow.
 	calendar: {
-		fill: "M6.2 5.5h11.6a2.2 2.2 0 0 1 2.2 2.2v10.1a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 17.8V7.7a2.2 2.2 0 0 1 2.2-2.2z",
-		line: "M6.2 5.5h11.6a2.2 2.2 0 0 1 2.2 2.2v10.1a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 17.8V7.7a2.2 2.2 0 0 1 2.2-2.2zM4 10.2h16M8.5 3.6v3.6M15.5 3.6v3.6",
-		solid: [dot(8, 14, 0.85), dot(12, 14, 0.85), dot(16, 14, 0.85), dot(8, 17.2, 0.85)].join(""),
+		light: CALENDAR,
+		accent: CALENDAR_DAY,
+		line: `${CALENDAR}M8.4 3.4v3.6M15.6 3.4v3.6${CALENDAR_DAY}`,
+		solid: [
+			"M4 10.4V8a2.4 2.4 0 0 1 2.4-2.4h11.2A2.4 2.4 0 0 1 20 8v2.4z",
+			dot(8, 13.6, 0.95),
+			dot(12, 13.6, 0.95),
+			dot(16, 13.6, 0.95),
+			dot(8, 16.8, 0.95),
+			dot(12, 16.8, 0.95),
+		].join(""),
 	},
+	// Two hands, the time it was due and the time it came, the gap in yellow.
 	clock: {
-		fill: dot(12, 12, 8.6),
-		line: `${ring(12, 12, 8.6)}M12 7.4V12l3.2 2`,
+		light: dot(12, 12, 8.6),
+		accent: "M12 12V5.6a6.4 6.4 0 0 1 5.54 3.2z",
+		line: `${"M3.4 12a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0-17.2 0"}M12 12V5.6M12 12l5.54-3.2M12 18.4v-.9M5.6 12h.9M18.4 12h-.9`,
+		solid: dot(12, 12, 1.2),
 	},
-	// The front of a bus: destination band, windscreen, lights, wheels.
 	bus: {
-		fill: "M8 3h8a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z",
-		line: "M8 3h8a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM9 5.3h6M8.4 7.4h7.2c.7 0 1.2.5 1.2 1.2v3.3c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V8.6c0-.7.5-1.2 1.2-1.2zM7.8 18.5v2.2M16.2 18.5v2.2",
-		solid: [dot(8.6, 15.4, 0.9), dot(15.4, 15.4, 0.9)].join(""),
+		fill: BUS_BODY,
+		light: [BUS_GLASS, dot(7, 17.2, 1.6), dot(17, 17.2, 1.6)].join(""),
+		line: [
+			BUS_EDGE,
+			BUS_GLASS,
+			"M9.6 9v3.4M14.6 9v3.4M19.6 6.8c1.5-1 3.2-.6 3.4 1.2v1.2",
+			"M5.4 17.2a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0",
+			"M15.4 17.2a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0",
+		].join(""),
 	},
-	// A line as its map draws it: a route bending through its stops.
+	// A line as a network map draws it: straight runs and 45 degree turns,
+	// through its stops, yours in yellow.
 	line: {
-		fill: [dot(4.8, 18.2, 2.1), dot(10, 11.6, 2.1), dot(14.4, 14.6, 2.1), dot(19.2, 5.8, 2.1)].join(""),
-		line: `M6.1 16.6 8.7 13.2M11.7 12.8l1 .6M15.4 12.8l2.8-5.2${ring(4.8, 18.2, 2.1)}${ring(10, 11.6, 2.1)}${ring(14.4, 14.6, 2.1)}${ring(19.2, 5.8, 2.1)}`,
+		light: [dot(4.4, 19.2, 1.9), dot(17.4, 11.4, 1.9), dot(17.4, 4.6, 1.9)].join(""),
+		accent: dot(11.6, 19.2, 2.2),
+		line: [
+			"M6.3 19.2h3.1M13.8 19.2h.6l3-3V13.3M17.4 9.5V6.5",
+			"M2.5 19.2a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0",
+			"M9.4 19.2a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0",
+			"M15.5 11.4a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0",
+			"M15.5 4.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0",
+		].join(""),
 	},
 } satisfies Record<string, Shape>;
 
@@ -72,34 +143,33 @@ export function Icon({ name, tile = false, label }: { name: IconName; tile?: boo
 			focusable="false"
 		>
 			{shape.fill !== undefined && <path className="icon-fill" d={shape.fill} />}
+			{shape.light !== undefined && <path className="icon-light" d={shape.light} />}
+			{shape.accent !== undefined && <path className="icon-accent" d={shape.accent} />}
 			<path className="icon-line" d={shape.line} />
 			{shape.solid !== undefined && <path className="icon-solid" d={shape.solid} />}
 		</svg>
 	);
 }
 
-// The mark of the site, the same drawing as public/favicon.svg: a bus on its road
-// whose front wheel is a clock, on a navy tile. A test keeps the two copies equal.
+// The mark of the site, the same drawing as public/favicon.svg: a P drawn as a
+// line on a network map, a stop at each end, and in yellow the bus, where it
+// really passes. A test keeps the two copies equal.
 export function Mark({ size }: { size: number })
 {
 	return (
 		<svg className="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
 			<rect width="32" height="32" rx="7" fill="#002654" />
-			<path d="M4.6 27h22.8" stroke="#c5e1fa" strokeWidth="1.6" strokeLinecap="round" />
 			<path
-				d="M6.6 7.4h15.6c1.9 0 3.5 1.1 4.1 2.9l1.4 4.1c.2.6.3 1.2.3 1.8V21a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2V9.4a2 2 0 0 1 2-2z"
-				fill="#fff"
+				d="M10 24.4V7.6h6.2a5.4 5.4 0 0 1 0 10.8H10"
+				fill="none"
+				stroke="#fff"
+				strokeWidth="3"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
-			<path d="M6.8 9.9h4.6v5.2H6.8zM13.1 9.9h4.6v5.2h-4.6zM19.4 9.9h2.9c1 0 1.8.6 2.1 1.5l1.3 3.7h-6.3z" fill="#c5e1fa" />
-			<circle cx="10" cy="23" r="3.9" fill="#002654" />
-			<circle cx="10" cy="23" r="2.5" fill="none" stroke="#fff" strokeWidth="1.7" />
-			<circle cx="22.4" cy="23" r="4.3" fill="#002654" />
-			<circle cx="22.4" cy="23" r="3.1" fill="#ffe17a" />
-			<g stroke="#002654" strokeWidth="1.2" strokeLinecap="round">
-				<path d="M22.4 23v-2" />
-				<path d="M22.4 23l1.5.9" />
-			</g>
+			<circle cx="10" cy="7.6" r="2.3" fill="#002654" stroke="#fff" strokeWidth="1.6" />
+			<circle cx="10" cy="24.4" r="2.3" fill="#002654" stroke="#fff" strokeWidth="1.6" />
+			<circle cx="21.6" cy="13" r="3" fill="#ffe17a" stroke="#002654" strokeWidth="1.4" />
 		</svg>
 	);
 }
-
