@@ -38,3 +38,11 @@ test("published networks stay reachable even when D1 is unavailable", () =>
 	expect(html.match(/href="#zou-express"/g)).toHaveLength(1);
 	expect(html).toContain('href="#ilevia"');
 });
+
+test("the last service day stays distinct from the live collection time", () =>
+{
+	const networks = [{ id: "zou-express", name: "ZOU!", place: "", last_day: "2026-12-20" }];
+	const html = renderToStaticMarkup(createElement(NetworkCards, { networks, status: current }));
+	expect(html).toContain("20/12/2026");
+	expect(html).toContain("Dernier relevé");
+});

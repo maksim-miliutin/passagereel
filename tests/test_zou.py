@@ -98,3 +98,30 @@ def test_gap_across_midnight_blocks_publication(tmp_path: Path) -> None:
         db.commit()
     with pytest.raises(ValueError, match="80%"):
         build(source, write_gtfs(tmp_path, GTFS), tmp_path, DAY, END)
+
+
+def test_pages_preserves_other_networks_and_only_installs_json(tmp_path: Path) -> None:
+    from passagereel.zou_site import generate, install
+
+    source = database(tmp_path / "buffer")
+    history = tmp_path / "history"
+    history.mkdir()
+    write_gtfs(tmp_path, GTFS).replace(history / "2026-12-12.zip")
+    generate(source, history, END)
+    folder = history / "site" / ZOU
+    (folder / "private.sqlite").write_bytes(b"not for Pages")
+    public = tmp_path / "public"
+    public.mkdir()
+    index = public / "networks.json"
+    index.write_text('{"networks":[{"id":"ilevia"}]}')
+    for _ in range(2):
+        install(history / "site", public)
+    items = json.loads(index.read_text("utf-8"))["networks"]
+    assert [item["id"] for item in items] == ["ilevia", ZOU]
+    assert items[1]["last_day"] == "2026-12-11"
+    assert not list(public.rglob("*.sqlite"))
+    assert (public / ZOU / "network.json").is_file()
+    next((folder / "lines").glob("*.json")).unlink()
+    with pytest.raises(ValueError, match="Missing ZOU line"):
+        install(history / "site", public)
+    assert (public / ZOU / "network.json").is_file()
