@@ -1,6 +1,8 @@
 """Replay a ZOU snapshot export against the GTFS file for the collection period."""
 
 import argparse
+import gzip
+import io
 import shutil
 import sqlite3
 from contextlib import closing
@@ -24,8 +26,12 @@ def replay(database: Path, schedule: Path, data: Path) -> None:
     payload = b""
     zou = network("zou-express")
     with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as source:
+        compressed = source.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='snapshot_gzip'"
+        ).fetchone()
+        table = "snapshot_gzip" if compressed else "snapshot"
         rows = source.execute(
-            "SELECT received_at, payload FROM snapshot WHERE payload IS NOT NULL "
+            f"SELECT received_at, payload FROM {table} WHERE payload IS NOT NULL "
             "ORDER BY received_at"
         )
         data.mkdir(parents=True, exist_ok=False)
@@ -36,6 +42,11 @@ def replay(database: Path, schedule: Path, data: Path) -> None:
             for received, body in rows:
                 now = float(received)
                 payload = bytes(body)
+                if compressed:
+                    with gzip.GzipFile(fileobj=io.BytesIO(payload)) as archive:
+                        payload = archive.read(2 * 1024 * 1024 + 1)
+                    if len(payload) > 2 * 1024 * 1024:
+                        raise ValueError("Feed exceeds 2 MiB")
                 watch = collector.watches[0]
                 watch.poll_at = now
                 collector.step()

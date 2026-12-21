@@ -1,74 +1,131 @@
-import { type FormEvent, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { type Collection, label, loadCollection } from "../collection";
 import { type NetworkListing, loadNetworks } from "../figures";
+import { Icon } from "../icons";
 import { useLoad } from "../load";
 import { routeHash } from "../routes";
 import { Scene } from "../scene";
-import { Broken, Frame, Notice, SOURCE, Waiting } from "../ui";
+import { Frame, SOURCE } from "../ui";
 
-export function Home()
+const zou = "zou-express";
+const source = "https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3";
+const paris = new Intl.DateTimeFormat("fr-FR", {
+	timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit",
+});
+
+function useCollection()
 {
-	const networks = useLoad(() => loadNetworks(), "networks");
+	const [value, setValue] = useState<Collection | null>();
+	useEffect(() =>
+	{
+		const controller = new AbortController();
+		const { signal } = controller;
+		let pending = false;
 
-	return (
-		<Frame>
-			<div className="scene-card">
-				<Scene />
-			</div>
-			<div className="lead">
-				<h1>Votre bus est-il vraiment à l'heure&nbsp;?</h1>
-				<p>
-					Chaque jour, PassageRéel compare les horaires des bus et des trams aux passages que les réseaux
-					annoncent en temps réel, pour dire comment une ligne roule vraiment.
-				</p>
-			</div>
-			{networks.state === "loading" && <Waiting />}
-			{networks.state === "failed" && <Broken />}
-			{networks.state === "absent" && <Empty />}
-			{networks.state === "ready" && (networks.value.length === 0 ? <Empty /> : <Choose networks={networks.value} />)}
-		</Frame>
-	);
+		async function refresh()
+		{
+			if (document.hidden || pending)
+			{
+				return;
+			}
+			pending = true;
+			try
+			{
+				const result = await loadCollection(AbortSignal.any([signal, AbortSignal.timeout(8000)]));
+				if (!signal.aborted) setValue(result);
+			}
+			catch
+			{
+				if (!signal.aborted) setValue(null);
+			}
+			finally
+			{
+				pending = false;
+			}
+		}
+
+		void refresh();
+		const timer = window.setInterval(refresh, 60000);
+		document.addEventListener("visibilitychange", refresh);
+		return () =>
+		{
+			controller.abort();
+			window.clearInterval(timer);
+			document.removeEventListener("visibilitychange", refresh);
+		};
+	}, []);
+	return value;
 }
 
-function Choose({ networks }: { networks: NetworkListing[] })
+export function NetworkCards({ networks, status }: {
+	networks: NetworkListing[];
+	status: Collection | null | undefined;
+})
 {
-	const [chosen, setChosen] = useState(networks[0]?.id ?? "");
-
-	function go(event: FormEvent)
-	{
-		event.preventDefault();
-		window.location.hash = routeHash({ page: "network", network: chosen });
-	}
+	const available = networks.some(network => network.id === zou);
 
 	return (
 		<>
-			<form className="card choose" onSubmit={go}>
-				<label htmlFor="network">Votre ville ou votre réseau</label>
-				<select id="network" value={chosen} onChange={(event) => setChosen(event.target.value)}>
-					{networks.map((network) => (
-						<option key={network.id} value={network.id}>
-							{network.place === "" ? network.name : `${network.place}, ${network.name}`}
-						</option>
-					))}
-				</select>
-				<button type="submit">Continuer</button>
-			</form>
-			<p className="aside">
-				{networks.length === 1 ? "1 réseau suivi" : `${networks.length} réseaux suivis`} pour l'instant.
-				Votre réseau manque&nbsp;? <a href={`${SOURCE}/issues`}>Dites-le sur GitHub</a>.
-			</p>
+			<details className="card">
+				<summary>
+					<Icon name="bus" tile />
+					<span><b>ZOU! Express</b><small>Provence-Alpes-Côte d’Azur</small></span>
+					<em aria-live="polite">{label(status)}</em><i aria-hidden="true" />
+				</summary>
+				{status && (
+					<p>
+						{status.latest !== null && <>Dernier relevé à {paris.format(status.latest * 1000)} (heure de Paris). </>}
+						Sur la dernière heure, {status.received} relevé{status.received === 1 ? "" : "s"} reçu{status.received === 1 ? "" : "s"} sur {status.attempts} tentative{status.attempts === 1 ? "" : "s"}.
+					</p>
+				)}
+				<p>
+					{available
+						? <a href={routeHash({ page: "network", network: zou })}>Voir les arrêts et les lignes</a>
+						: "Les statistiques de ponctualité ne sont pas encore disponibles."}
+					{" · "}<a href={source}>Voir la source</a>
+				</p>
+			</details>
+			{networks.filter(network => network.id !== zou).map(network => (
+				<a key={network.id} className="card routes" href={routeHash({ page: "network", network: network.id })}>
+					{network.place && network.place + " · "}{network.name} →
+				</a>
+			))}
 		</>
 	);
 }
 
-function Empty()
+export function Home()
 {
+	const networks = useLoad(() => loadNetworks(), "networks");
+	const status = useCollection();
+
 	return (
-		<Notice title="Pas encore de chiffres" icon="clock">
-			<p>
-				Aucun réseau n'a encore de chiffres publiés. Ils apparaîtront ici après les premières journées de
-				collecte.
-			</p>
-		</Notice>
+		<Frame>
+			<div className="intro">
+				<div className="lead">
+					<h1>Votre bus est-il vraiment à l’heure&nbsp;?</h1>
+					<p>Comparez les horaires prévus aux passages annoncés en temps réel par votre réseau.</p>
+				</div>
+				<div className="scene-card"><Scene /></div>
+			</div>
+			<section className="net">
+				<h2>Votre réseau</h2>
+				<NetworkCards networks={networks.state === "ready" ? networks.value : []} status={status} />
+				{networks.state === "failed" && <p role="status">Impossible de charger la liste des réseaux.</p>}
+				<p className="aside">Votre réseau manque&nbsp;? <a href={SOURCE + "/issues"}>Signalez-le sur GitHub</a></p>
+			</section>
+			<section className="example">
+				<h2>Quand un bus est-il à l’heure&nbsp;?</h2>
+				<div className="card">
+					<div className="times">
+						<div><Icon name="stop" tile /><span>Horaire prévu<b>10 h 10</b></span></div>
+						<div><Icon name="clock" tile /><span>Passage annoncé<b>10 h 14</b></span></div>
+					</div>
+					<p>Dans cet exemple, le bus passe 4 minutes après l’horaire prévu. Il compte comme <strong>à l’heure</strong>, car l’écart ne dépasse pas 5 minutes de retard.</p>
+					<a href="#methode">Comment on compte <span aria-hidden="true">→</span></a>
+				</div>
+			</section>
+		</Frame>
 	);
 }

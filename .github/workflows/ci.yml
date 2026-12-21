@@ -63,6 +63,9 @@ jobs:
           cache-dependency-path: site/package-lock.json
 
       # npm ci uses the lockfile and fails if it disagrees with package.json.
+      - name: Test the ZOU collector
+        run: node --test ../deploy/worker/collect.test.mjs
+
       - run: npm ci
 
       - run: npm run typecheck

@@ -24,8 +24,7 @@ export function Frame({ back, children }: { back?: { href: string; label: string
 				{children}
 			</main>
 			<footer className="foot">
-				<a href="#methode">Comment on compte</a>
-				<span>Données ouvertes des réseaux, publiées sur transport.data.gouv.fr.</span>
+				<span>Données ouvertes · <a href="https://transport.data.gouv.fr/">transport.data.gouv.fr</a></span>
 				<a href={SOURCE}>Code source</a>
 			</footer>
 		</div>
