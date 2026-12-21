@@ -1,3 +1,4 @@
+import gzip
 import json
 import sqlite3
 import urllib.error
@@ -247,13 +248,16 @@ def test_each_network_is_read_at_its_own_interval_unless_one_is_forced(
     assert len(polls) == 4
 
 
-def test_replay_preserves_poll_times(tmp_path: Path) -> None:
+@pytest.mark.parametrize("compressed", [False, True])
+def test_replay_preserves_poll_times(tmp_path: Path, compressed: bool) -> None:
     database = tmp_path / "export.sqlite"
     with closing(sqlite3.connect(database)) as source:
-        source.execute("CREATE TABLE snapshot (received_at INTEGER, payload BLOB)")
+        table = "snapshot_gzip" if compressed else "snapshot"
+        encode = gzip.compress if compressed else bytes
+        source.execute(f"CREATE TABLE {table} (received_at INTEGER, payload BLOB)")
         source.executemany(
-            "INSERT INTO snapshot VALUES (?, ?)",
-            [(START + 59, feed(60)), (START, feed(30)), (START + 120, None)],
+            f"INSERT INTO {table} VALUES (?, ?)",
+            [(START + 59, encode(feed(60))), (START, encode(feed(30))), (START + 120, None)],
         )
         source.commit()
 

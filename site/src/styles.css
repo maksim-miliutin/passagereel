@@ -416,12 +416,6 @@ button:not(.quiet) .icon .icon-light {
 	padding: 14px;
 }
 
-.choose {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-
 label {
 	font-weight: 700;
 }
@@ -986,5 +980,254 @@ input[type="search"] {
 	.scene-bus,
 	.scene-wheel {
 		animation: none;
+	}
+}
+
+/* Home page */
+.frame:has(.intro) {
+	max-width: 840px;
+}
+.top {
+	padding-block: 16px;
+}
+.brand-name {
+	font-weight: 700;
+}
+.promise {
+	border-left: 1px solid var(--rule);
+	padding-left: 12px;
+}
+.page:has(.intro) {
+	gap: 26px;
+	padding-block: 32px 38px;
+}
+.intro {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	gap: 26px;
+}
+.intro h1 {
+	font-size: clamp(28px, 4vw, 36px);
+	line-height: 1.09;
+	text-wrap: balance;
+	letter-spacing: -0.02em;
+}
+.intro p {
+	font-size: 17px;
+}
+.intro .lead {
+	gap: 14px;
+}
+.net h2,
+.example h2 {
+	margin-bottom: 12px;
+	font-size: 22px;
+}
+.net .card,
+.example .card {
+	padding: 0;
+}
+summary {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 18px 22px;
+	cursor: pointer;
+	list-style: none;
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+summary b {
+	font-size: 19px;
+	color: var(--accent);
+}
+summary small {
+	display: block;
+	color: var(--muted);
+	font-size: 15px;
+}
+summary em {
+	margin-left: auto;
+	background: var(--sky-soft);
+	font-style: normal;
+	color: var(--accent);
+	font-weight: 600;
+	font-size: 14px;
+	padding: 4px 10px;
+	border-radius: 20px;
+}
+summary i {
+	width: 8px;
+	height: 8px;
+	border: solid var(--accent);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	margin: 0 3px 4px 6px;
+}
+details[open] i {
+	transform: rotate(225deg);
+	margin-top: 8px;
+}
+details:hover {
+	border-color: var(--rail);
+}
+details p {
+	padding: 0 22px 18px;
+}
+.net .aside {
+	margin-top: 10px;
+}
+.example .card {
+	padding: 18px 22px;
+}
+.times {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	border-bottom: 1px solid var(--rule);
+	padding-bottom: 15px;
+}
+.times div {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	font-size: 15px;
+	color: var(--muted);
+}
+.times div + div {
+	border-left: 1px solid var(--rule);
+	padding-left: 22px;
+}
+.times b {
+	display: block;
+	color: var(--ink);
+	font-size: 23px;
+	line-height: 1.18;
+}
+.example p {
+	margin: 14px 0 10px;
+}
+.example strong {
+	color: var(--ok);
+}
+.foot {
+	justify-content: space-between;
+}
+@media (max-width: 680px) {
+	.frame:has(.intro) {
+		max-width: 510px;
+	}
+	.promise {
+		display: none;
+	}
+	.top {
+		padding-block: 12px;
+	}
+	.page:has(.intro) {
+		gap: 20px;
+		padding-block: 14px 26px;
+	}
+	.intro {
+		display: flex;
+		flex-direction: column-reverse;
+		gap: 16px;
+	}
+	.scene-card {
+		width: 100%;
+		box-sizing: border-box;
+	}
+	.intro .lead {
+		gap: 8px;
+	}
+	.intro p {
+		font-size: 16px;
+	}
+	.net h2,
+	.example h2 {
+		font-size: 20px;
+		margin-bottom: 9px;
+	}
+	summary {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		gap: 5px 12px;
+		padding: 13px 14px;
+	}
+	summary svg,
+	summary i {
+		grid-row: 1/3;
+	}
+	summary i {
+		grid-column: 3;
+	}
+	summary em {
+		grid-column: 2;
+		margin: 0;
+		justify-self: start;
+		padding: 2px 8px;
+		font-size: 13px;
+	}
+	summary small {
+		font-size: 14px;
+	}
+	.example .card {
+		padding: 14px;
+	}
+	.times div {
+		gap: 7px;
+		font-size: 13px;
+	}
+	.times div + div {
+		padding-left: 10px;
+	}
+	.times b {
+		font-size: 19px;
+	}
+	.times .icon {
+		width: 30px;
+		height: 30px;
+		padding: 3px;
+	}
+	.example p {
+		font-size: 15px;
+	}
+}
+@media (max-width: 365px) {
+	.times svg {
+		display: none;
+	}
+}
+.net .card + .card {
+	margin-top: 10px;
+}
+.net .card p {
+	font-size: 0.95rem;
+}
+.net .card p + p {
+	padding-top: 0;
+}
+.net .routes {
+	display: block;
+	padding: 14px 20px;
+	text-decoration: none;
+}
+.net .routes:hover {
+	text-decoration: underline;
+}
+
+.net summary span {
+	min-width: 0;
+}
+.net summary em {
+	white-space: nowrap;
+}
+@media (max-width: 365px) {
+	.net summary {
+		column-gap: 8px;
+		padding-inline: 10px;
+	}
+	.net summary small {
+		overflow-wrap: anywhere;
 	}
 }

@@ -4,7 +4,9 @@ Votre bus est-il vraiment à l'heure ?
 
 PassageRéel garde la mémoire de la façon dont les bus et les trams roulent vraiment en France. Chaque jour, il compare les données temps réel publiées par les réseaux à leurs horaires, pour dire comment une ligne a roulé sur le dernier mois et sur l'année.
 
-Le projet commence : il sait sonder le flux d'un réseau, collecter les flux des réseaux suivis, fermer chaque journée dans un fichier Parquet, en tirer les chiffres de chaque ligne et les montrer sur un site. La collecte continue sur un serveur n'a pas encore commencé : le site attend ses premiers chiffres.
+Le Worker `passagereel-zou` relève le flux ZOU! Express chaque minute et conserve les réponses gzip pendant 36 heures dans D1. La page d’accueil interroge [la collecte](https://passagereel-zou.bronykashop-account.workers.dev/api/zou) toutes les minutes quand elle est visible. Le Worker ne renvoie que l’heure de vérification, celle du dernier succès et le nombre de tentatives et de succès sur les 60 dernières minutes. Après cinq minutes sans succès, la page signale une interruption. Une réponse enregistrée ne garantit pas que son contenu soit exploitable.
+
+Les chiffres par ligne demandent un traitement distinct. Pour rejouer une exportation SQLite avec les horaires de la période, lancer `python -m passagereel.replay export.sqlite horaires.zip donnees-zou` dans un dossier de travail où `donnees-zou` n’existe pas encore. Le calcul nocturne et la publication des journées terminées restent séparés de la collecte. Aucun jeton Cloudflare ne doit être intégré au site.
 
 ## Sonder un réseau
 
@@ -96,7 +98,7 @@ Le parcours tient en cinq adresses de page, toutes après le `#`, donc jamais en
 
 | Adresse | Page |
 | --- | --- |
-| `#` | Choisir sa ville parmi les réseaux qui ont des chiffres (`networks.json`). |
+| `#` | Suivre la collecte ZOU! Express et choisir un réseau parmi ceux qui ont des chiffres (`networks.json`). |
 | `#ilevia` | Où habitez-vous : se localiser, ou chercher une adresse ou un arrêt. |
 | `#ilevia/autour/50.63692,3.06349` | Les lignes autour d'un point, chacune à son arrêt le plus proche, avec sa part de passages à l'heure sur 30 jours. |
 | `#ilevia/ligne/C3?sens=1&arret=…` | Une ligne dans un sens : la part à l'heure à un arrêt ou sur toute la ligne, dix passages dessinés, l'heure par heure, chaque arrêt sur le plan de la ligne. |
@@ -110,7 +112,7 @@ La position garde cinq décimales, de quoi retrouver une porte. Le nom de l'adre
 
 Les arrêts proches d'une adresse se calculent dans le navigateur, à partir de `stops.json` : les arrêts à moins de 500 m à vol d'oiseau, du plus proche au plus loin, les poteaux d'un même nom à moins de 300 m l'un de l'autre comptant pour un seul arrêt. Chaque ligne n'est donnée qu'une fois, avec son arrêt le plus proche et les sens qui s'y arrêtent. Les distances sont des distances sur la carte, pas des trajets à pied : le site ne les change pas en minutes de marche qu'il ne peut pas vérifier.
 
-L'adresse tapée est cherchée par le service de géocodage de la Géoplateforme de l'IGN (`data.geopf.fr/geocodage`, adresses de la Base Adresse Nationale, Licence Ouverte 2.0), orienté vers le milieu du réseau choisi. C'est la seule requête que le site envoie ailleurs que vers ses propres fichiers, et elle ne contient que le texte tapé. Rien n'est demandé avant trois lettres, et le service limite chaque adresse IP à 50 requêtes par seconde.
+L'adresse tapée est cherchée par le service de géocodage de la Géoplateforme de l'IGN (`data.geopf.fr/geocodage`, adresses de la Base Adresse Nationale, Licence Ouverte 2.0), orienté vers le milieu du réseau choisi. La requête de collecte ne contient ni adresse ni position. Rien n'est demandé avant trois lettres, et le service limite chaque adresse IP à 50 requêtes par seconde.
 
 Il faut Node.js 24 (voir `site/.nvmrc`).
 

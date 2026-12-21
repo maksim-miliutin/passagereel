@@ -1,10 +1,13 @@
 name = "passagereel-zou"
 main = "collect.mjs"
 compatibility_date = "2026-01-01"
-workers_dev = false
+workers_dev = true
 preview_urls = false
 
 [triggers]
 crons = ["* * * * *"]
 
-# Add a D1 binding named DB for a dedicated database before deploying.
+[[d1_databases]]
+binding = "DB"
+database_name = "passagereel-zou"
+database_id = "9cbbc328-98f6-4b23-9dfb-0194d673aa3f"
