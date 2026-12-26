@@ -1,0 +1,54 @@
+name: zou
+run-name: ${{ vars.CLOUDFLARE_ACCOUNT_ID && 'ZOU daily figures' || 'ZOU disabled' }}
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: zou-daily
+  cancel-in-progress: false
+
+jobs:
+  figures:
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install .
+      - name: Restore closed days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy/restore-zou.sh zou-history data/history
+      - name: Read the D1 buffer
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python -m passagereel.d1 data/export.sqlite
+      - name: Calculate yesterday in Paris
+        run: python -m passagereel.zou_site generate data/export.sqlite data/history
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zou-history
+          path: |
+            data/history/days/
+            data/history/*.zip
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zou-site
+          path: data/history/site/
+          if-no-files-found: error
+          retention-days: 14

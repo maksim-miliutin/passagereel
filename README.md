@@ -8,6 +8,52 @@ Le Worker `passagereel-zou` relève le flux ZOU! Express chaque minute et conser
 
 Les chiffres par ligne demandent un traitement distinct. Pour rejouer une exportation SQLite avec les horaires de la période, lancer `python -m passagereel.replay export.sqlite horaires.zip donnees-zou` dans un dossier de travail où `donnees-zou` n’existe pas encore. Le calcul nocturne et la publication des journées terminées restent séparés de la collecte. Aucun jeton Cloudflare ne doit être intégré au site.
 
+## Publier ZOU! Express depuis D1
+
+Dans Settings → Secrets and variables → Actions, enregistrer le secret
+`CLOUDFLARE_API_TOKEN` (D1 Read uniquement), puis la variable
+`CLOUDFLARE_ACCOUNT_ID`. L’identifiant de la base vient de
+`deploy/worker/wrangler.toml`. Sans cette variable, la publication habituelle
+reste en place. Ne jamais placer le jeton dans le code ou dans Vite.
+
+Sur main, lancer **zou** puis, après succès, **pages** pour un premier essai.
+Ensuite, **zou** lit chaque jour à 04:23 UTC les minutes terminées du tampon
+de 36 heures. **pages** reprend à 06:17 UTC le dernier rapport réussi.
+Si le calcul échoue, vérifier les journaux et relancer **zou** avant la rotation
+du tampon. Une relance remplace la même journée, sans doubler les passages.
+Un jour perdu ne peut pas être reconstitué sans une copie des relevés.
+
+Le jour de service de la veille (Europe/Paris) doit être terminé depuis une
+heure. Les lectures fraîches doivent couvrir au moins 80 % des passages
+prévus et il faut au moins une mesure. Cette couverture décrit la collecte,
+pas le nombre de véhicules suivis. Une prévision seule, une heure répétée
+à plusieurs arrêts de la même course ou un passage hors des lectures
+rapprochées ne compte pas comme mesure. Le site conserve son minimum de
+20 mesures pour afficher un pourcentage.
+
+Le premier calcul utilise le GTFS disponible au lancement si celui de la
+veille manque. Vérifier la période en cas de changement de service.
+Les exécutions suivantes réutilisent le GTFS sauvegardé la veille.
+Les artefacts Actions du dépôt public contiennent les journées Parquet
+et les deux derniers horaires (`zou-history`, 30 jours), ainsi que les JSON
+(`zou-site`, 14 jours). Chaque succès reprend les journées antérieures.
+Conserver une sauvegarde indépendante pour les interruptions prolongées.
+Le SQLite brut reste sur le runner. Seuls les JSON rejoignent le site.
+Les autres réseaux de la branche `figures` sont conservés.
+
+Depuis la racine, avec les mêmes variables d’environnement pour la première commande :
+
+    python -m passagereel.d1 data/export.sqlite
+    python -m passagereel.zou_site generate data/export.sqlite data/history
+    python -m passagereel.zou_site install data/history/site site/public/data
+
+Pour rejouer une date précise avec son GTFS :
+
+    python -m passagereel.zou data/export.sqlite horaires.zip data/history --day 2026-12-21
+
+Pour revenir à la publication antérieure, retirer la variable du compte
+et relancer **pages**. Le Worker continue à collecter les relevés.
+
 ## Sonder un réseau
 
 Avant de collecter quoi que ce soit, la sonde vérifie qu'on peut se fier au flux temps réel d'un réseau : combien de courses du flux se retrouvent dans les horaires, combien de courses prévues ont des données, quels champs le flux remplit, quand les arrêts déjà desservis en disparaissent, et quelle taille il fait.

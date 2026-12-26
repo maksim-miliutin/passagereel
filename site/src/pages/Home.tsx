@@ -63,7 +63,7 @@ export function NetworkCards({ networks, status }: {
 	status: Collection | null | undefined;
 })
 {
-	const available = networks.some(network => network.id === zou);
+	const available = networks.find(network => network.id === zou);
 
 	return (
 		<>
@@ -73,6 +73,9 @@ export function NetworkCards({ networks, status }: {
 					<span><b>ZOU! Express</b><small>Provence-Alpes-Côte d’Azur</small></span>
 					<em aria-live="polite">{label(status)}</em><i aria-hidden="true" />
 				</summary>
+				{available?.last_day && (
+					<p>Dernière journée analysée le {available.last_day.split("-").reverse().join("/")}.</p>
+				)}
 				{status && (
 					<p>
 						{status.latest !== null && <>Dernier relevé à {paris.format(status.latest * 1000)} (heure de Paris). </>}
