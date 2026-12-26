@@ -1,4 +1,4 @@
-"""Publish an IDFM directory and the latest SNCF monthly release."""
+"""Publish an IDFM directory and a rolling year of SNCF reports."""
 
 import argparse
 import csv
@@ -21,7 +21,7 @@ SERVICES = {"RapidTransit": "RER", "LocalTrain": "Transilien"}
 Rates = dict[tuple[str, str], float]
 
 
-def monthly(path: Path) -> tuple[str, Rates]:
+def reports(path: Path) -> dict[str, Rates]:
     data: dict[str, Rates] = {}
     for row in inventory(path, {"date", "service", "ligne", "taux_de_ponctualite"}):
         month = row["date"]
@@ -38,8 +38,22 @@ def monthly(path: Path) -> tuple[str, Rates]:
         if key in rates and rates[key] != rate:
             raise ValueError("Conflicting passenger punctuality")
         rates[key] = rate
-    month = max(data)
-    return month, data[month]
+    if not data:
+        raise ValueError("Empty SNCF release")
+    return data
+
+
+def history(data: dict[str, Rates]) -> dict[str, object]:
+    year, month = map(int, max(data).split("-"))
+    end = year * 12 + month - 1
+    months = [f"{i // 12:04d}-{i % 12 + 1:02d}" for i in range(end - 11, end + 1)]
+    if not all(m in data for m in months):
+        raise ValueError("Incomplete SNCF export")
+    lines = []
+    for service, number in sorted({key for m in months for key in data[m]}):
+        values = [data[m].get((service, number)) for m in months]
+        lines.append({"service": service, "number": number, "rates": values})
+    return {"months": months, "lines": lines}
 
 
 def line_data(key: str, route: Route, rates: Rates) -> dict[str, object]:
@@ -101,8 +115,11 @@ def publish(cities: dict[str, City], month: str, rates: Rates, target: Path, sta
 def build(stops: Path, rail: Path, target: Path) -> None:
     cities = communes()
     group(stops, cities)
-    month, rates = monthly(rail)
-    publish(cities, month, rates, target, datetime.now(UTC).date().isoformat())
+    data = reports(rail)
+    series = history(data)
+    month = max(data)
+    publish(cities, month, data[month], target, datetime.now(UTC).date().isoformat())
+    write(target / "history.json", series)
 
 
 def refresh(target: Path, fallback: bool) -> None:
