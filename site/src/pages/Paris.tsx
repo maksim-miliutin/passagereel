@@ -4,6 +4,7 @@ import { formatCount, formatDay } from "../figures";
 import { type Area, type Commune, type Directory, type Service, areas, directory, findCities, findServices, modes, services } from "../idf";
 import { useLoad } from "../load";
 import { routeHash } from "../routes";
+import { SaveTown } from "../SaveTown";
 import { Broken, Frame, Notice, Waiting } from "../ui";
 
 const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -127,6 +128,7 @@ function City({ city, month }: { city: Commune; month: string })
 	return (
 		<>
 			<h1>{city.name} ({city.code.slice(0, 2)})</h1>
+			<SaveTown code={city.code} />
 			<p>{city.metro ? "Métropole du Grand Paris · " : ""}{city.urban ? "Agglomération de Paris" : "Île-de-France"}</p>
 			{rows.state === "loading" ? <Waiting /> : rows.state !== "ready" ? <Broken /> : rows.value.length
 				? <Lines lines={rows.value} month={month} />

@@ -1,0 +1,56 @@
+import { useEffect, useState } from "react";
+
+import { savedCodes, updateSaved } from "./saved";
+
+function read()
+{
+	try
+	{
+		return savedCodes(window.localStorage);
+	}
+	catch
+	{
+		return null;
+	}
+}
+
+export function useSaved()
+{
+	const [codes, setCodes] = useState(read);
+	useEffect(() =>
+	{
+		const sync = () => setCodes(read());
+		window.addEventListener("storage", sync);
+		return () => window.removeEventListener("storage", sync);
+	}, []);
+
+	function change(code: string, add: boolean)
+	{
+		try
+		{
+			setCodes(updateSaved(window.localStorage, code, add));
+		}
+		catch
+		{
+			setCodes(null);
+		}
+	}
+	return { codes, change };
+}
+
+export function SaveTown({ code }: { code: string })
+{
+	const { codes, change } = useSaved();
+	const active = codes?.includes(code);
+	return (
+		<div>
+			{codes !== null && (
+				<button className="quiet" onClick={() => change(code, !active)}>
+					{active ? "Retirer des favoris" : "Ajouter aux favoris"}
+				</button>
+			)}
+			<p role="status" className="aside">{codes === null ? "Favoris indisponibles dans ce navigateur."
+				: active ? "Commune enregistrée sur cet appareil." : "Vos favoris restent dans ce navigateur."}</p>
+		</div>
+	);
+}
