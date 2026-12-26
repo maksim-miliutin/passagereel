@@ -35,7 +35,7 @@ export function App()
 		case "method":
 			return <Method />;
 		case "history":
-			return <History line={route.line} />;
+			return <History line={route.line} against={route.against} />;
 		case "idf":
 			return <Paris place={route.place} />;
 		case "network":
