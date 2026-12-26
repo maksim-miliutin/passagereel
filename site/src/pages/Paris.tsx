@@ -3,6 +3,7 @@ import { useState } from "react";
 import { formatCount, formatDay } from "../figures";
 import { type Area, type Commune, type Directory, type Service, areas, directory, findCities, findServices, modes, services } from "../idf";
 import { useLoad } from "../load";
+import { codeLabel } from "../postal";
 import { routeHash } from "../routes";
 import { Broken, Frame, Notice, Waiting } from "../ui";
 
@@ -91,7 +92,10 @@ export function Paris({ place }: { place: string })
 
 function Cities({ area, data }: { area: Area; data: Directory })
 {
-	const [query, setQuery] = useState("");
+	const [query, setQuery] = useState(() => {
+		if (typeof window === "undefined") return "";
+		return new URLSearchParams(window.location.hash.split("?")[1]).get("q") ?? "";
+	});
 	const [shown, setShown] = useState(limit);
 	const cities = findCities(data.cities, area, query);
 
@@ -101,16 +105,21 @@ function Cities({ area, data }: { area: Area; data: Directory })
 			<p>{area === "grand-paris" ? "Les communes de la métropole, Paris compris."
 				: area === "agglomeration" ? "L’unité urbaine de Paris définie par l’Insee."
 					: "Paris et les sept autres départements de la région."}</p>
-			<label htmlFor="town">Commune ou code Insee</label>
-			<input id="town" type="search" placeholder="Saint-Denis, Versailles…" value={query}
+			<label htmlFor="town">Commune, code postal ou code Insee</label>
+			<input id="town" type="search" placeholder="Saint-Denis, 78000…" value={query}
 				onChange={event => { setQuery(event.target.value); setShown(limit); }} />
 			<p role="status">{cities.length === 0 ? "Aucune commune trouvée." :
 				`${formatCount(cities.length)} commune${cities.length > 1 ? "s" : ""}`}</p>
+			{!cities.length && area !== "region" && findCities(data.cities, "region", query).length > 0 && (
+				<p>Hors de ce territoire · <a href={link("region") + "?q=" + encodeURIComponent(query)}>Chercher en Île-de-France →</a></p>
+			)}
 			<ul className="idf-list">
 				{cities.slice(0, shown).map(city => (
 					<li key={city.code}>
 						<a className="card" href={link(city.code)}>
-							<span>{city.name} ({city.code.slice(0, 2)})</span>
+							<span>{city.name} ({city.code.slice(0, 2)})
+								{codeLabel(city.code, query) && <small><br />{codeLabel(city.code, query)}</small>}
+							</span>
 							<small>{city.count ? `${city.count} ligne${city.count > 1 ? "s" : ""}` : "Non renseigné"} →</small>
 						</a>
 					</li>
