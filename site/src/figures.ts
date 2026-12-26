@@ -244,6 +244,11 @@ export function formatDay(iso: string): string
 	return day.format(new Date(`${iso}T00:00:00Z`));
 }
 
+export function formatPeriod({ from, to }: { from: string; to: string }): string
+{
+	return from === to ? "le " + formatDay(from) : `du ${formatDay(from)} au ${formatDay(to)}`;
+}
+
 // Labels for the delay classes, one more than there are edges.
 export function delayLabels(edges: number[]): string[]
 {

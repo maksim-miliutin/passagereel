@@ -4,7 +4,7 @@ import {
 	type Stops,
 	enough,
 	formatCount,
-	formatDay,
+	formatPeriod,
 	formatShare,
 	loadNetwork,
 	loadStops,
@@ -69,8 +69,8 @@ function Around({ network, stops, at }: { network: Network; stops: Stops; at: Po
 			<div className="lead">
 				<h1>Autour de chez vous</h1>
 				<p>
-					Part des passages à l'heure sur toute la ligne, ces 30 derniers jours
-					{period === undefined ? "" : `, du ${formatDay(period.from)} au ${formatDay(period.to)}`}.
+					Part des passages à l'heure sur toute la ligne
+					{period === undefined ? "" : ` ${formatPeriod(period)}`}.
 				</p>
 			</div>
 			{closest.length > 0 && (

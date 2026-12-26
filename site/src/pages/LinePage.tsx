@@ -12,7 +12,7 @@ import {
 	MIN_MEASURES,
 	enough,
 	formatCount,
-	formatDay,
+	formatPeriod,
 	formatShare,
 	loadLine,
 	loadNetwork,
@@ -25,7 +25,7 @@ import { badge } from "../paint";
 import { EARLY, LATE, inMinutes } from "../method";
 import { lastAround } from "../places";
 import { routeHash } from "../routes";
-import { DAY_TYPES, dayTypes, directionTotal, hours, pickDirection, sameStop, stopTotal, tenBuses } from "../tally";
+import { DAY_TYPES, dayLabel, dayTypes, directionTotal, hours, pickDirection, sameStop, stopTotal, tenBuses } from "../tally";
 import { Icon, SMALL_BUS } from "../icons";
 import { Badge, Bar, Broken, Frame, Head, Notice, Waiting } from "../ui";
 
@@ -87,7 +87,7 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 	const stop = direction.stops.find((s) => s.stop_id === wantedStop) ?? null;
 	const other = period.directions.find((d) => d !== direction) ?? null;
 	const scope = stop === null ? directionTotal(direction, day) : stopTotal(stop, day);
-	const when = DAY_TYPES.find((d) => d.key === day)?.when ?? "";
+	const when = dayLabel(day, period);
 	const to = direction.stops.at(-1)?.name ?? "";
 
 	function href(next: Direction, at: Stop | null): string
@@ -165,8 +165,7 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 
 			<Coverage counts={scope} />
 			<p className="aside">
-				{key === "30d" ? "Ces 30 derniers jours" : "Depuis le début de la collecte"}, du {formatDay(period.from)} au
-				{" "}{formatDay(period.to)}. À l'heure&nbsp;: au plus {inMinutes(EARLY)} d'avance et {inMinutes(LATE)} de retard.
+				Données {formatPeriod(period)}. À l'heure&nbsp;: au plus {inMinutes(EARLY)} d'avance et {inMinutes(LATE)} de retard.
 				{" "}<a href="#methode">Comment on compte</a>
 			</p>
 			<p className="aside">Données&nbsp;: {network.name}, {network.licence}.</p>
