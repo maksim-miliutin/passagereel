@@ -1520,3 +1520,121 @@ details p {
 .rail-table tbody th {
 	font-weight: 400;
 }
+
+.rail-heading p,
+.trend p {
+	color: var(--muted);
+	font-size: 0.925rem;
+}
+.rail-heading p::first-letter,
+.trend-head p:first-child::first-letter {
+	text-transform: uppercase;
+}
+.rail-table summary,
+.trend-head,
+.trend-range {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.rail-table summary {
+	padding: 0;
+	min-height: 24px;
+}
+.trend {
+	color: var(--accent);
+	padding: clamp(14px, 4vw, 22px);
+}
+.trend-head > div + div {
+	text-align: right;
+}
+.trend-head strong {
+	display: block;
+	font-size: clamp(1.7rem, 8vw, 2.25rem);
+	line-height: 1.2;
+}
+.trend-head b {
+	display: inline-block;
+	background: var(--sky-soft);
+	padding: 3px 10px;
+	border-radius: 20px;
+}
+.trend-plot {
+	position: relative;
+	height: 165px;
+	margin: 26px 15px 40px 49px;
+}
+.trend-grid,
+.trend-plot svg {
+	position: absolute;
+	width: 100%;
+}
+.trend-plot svg {
+	height: 100%;
+}
+.trend-grid {
+	border-top: 1px solid var(--rule);
+}
+.trend-grid span {
+	position: absolute;
+	right: calc(100% + 13px);
+	white-space: nowrap;
+	transform: translateY(-50%);
+}
+.trend-grid span,
+.trend-plot small {
+	color: var(--muted);
+	font-size: 0.8rem;
+}
+.trend-plot button {
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+	width: calc(100% / 11);
+	height: 100%;
+	background: transparent;
+	border: 0;
+	color: var(--accent);
+	padding: 0;
+	cursor: pointer;
+}
+.trend-plot button:hover,
+.trend-plot button[aria-pressed=true] {
+	background: linear-gradient(90deg, transparent 47%, var(--rail) 47% 53%, transparent 53%);
+}
+.trend-plot button span,
+.trend-plot small {
+	position: absolute;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+.trend-plot small {
+	top: calc(100% + 18px);
+}
+.trend-plot button span {
+	width: 7px;
+	height: 7px;
+	background: white;
+	border: 2px solid currentColor;
+	border-radius: 50%;
+}
+.trend-plot button[aria-pressed=true] span {
+	background: var(--accent);
+	box-shadow: 0 0 0 4px var(--sky);
+}
+.trend-range {
+	margin-top: 16px;
+	border-top: 1px solid var(--rule);
+	padding-top: 12px;
+}
+.trend-range > div {
+	flex: 1;
+}
+.trend-range > div + div {
+	padding-left: 16px;
+	border-left: 1px solid var(--rule);
+}
+.trend-range b {
+	font-size: 1.2rem;
+}
