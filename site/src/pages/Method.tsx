@@ -28,7 +28,9 @@ export function Method()
 				<p>
 					La SNCF publie la part mensuelle des voyageurs arrivés avec moins de cinq minutes
 					de retard à destination, pour l’ensemble d’une ligne de RER ou de Transilien.
-					Une ligne sans taux est affichée avec ses arrêts uniquement. Ces pourcentages
+					L’historique couvre les douze mois qui se terminent au dernier mois publié.
+					L’écart en points est calculé avant arrondi, entre deux mois consécutifs.
+					Une valeur manquante interrompt la courbe. Ces pourcentages
 					ne sont pas comparables aux passages mesurés sur le réseau ZOU!
 				</p>
 			</section>
