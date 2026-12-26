@@ -16,7 +16,7 @@ export function Frame({ back, children }: { back?: { href: string; label: string
 				<a className="brand" href="#">
 					<Mark size={30} />
 					<span className="brand-name">PassageRéel</span>
-					<span className="promise">La ponctualité réelle des bus et des trams</span>
+					<span className="promise">La ponctualité des transports en commun</span>
 				</a>
 			</header>
 			<main className="page">
