@@ -1,5 +1,7 @@
 import { FiguresError } from "./figures";
 
+import { postalMatches } from "./postal";
+
 export const areas = {
 	"grand-paris": "Métropole du Grand Paris",
 	agglomeration: "Agglomération de Paris",
@@ -39,10 +41,12 @@ function normalize(text: string): string
 export function findCities(cities: Commune[], area: Area, query: string): Commune[]
 {
 	const term = normalize(query);
+	const postal = postalMatches(query);
 	return cities.filter(city =>
 		(area === "region" || (area === "grand-paris" ? city.metro : city.urban))
-		&& (normalize(city.name).includes(term) || city.code.startsWith(term))
-	).sort((a, b) => Number(b.code === "75056") - Number(a.code === "75056") || a.name.localeCompare(b.name, "fr"));
+		&& (normalize(city.name).includes(term) || city.code.startsWith(term) || postal.includes(city.code))
+	).sort((a, b) => Number(postal.includes(b.code)) - Number(postal.includes(a.code))
+		|| Number(b.code === "75056") - Number(a.code === "75056") || a.name.localeCompare(b.name, "fr"));
 }
 
 export function findServices(lines: Service[], mode: string, query: string): Service[]
