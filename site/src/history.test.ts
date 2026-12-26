@@ -36,3 +36,13 @@ test.each([
 	vi.stubGlobal("fetch", async () => Response.json(data));
 	await expect(report()).rejects.toThrow();
 });
+
+test("links keep the comparison and discard invalid or repeated lines", () =>
+{
+	const path = historyLink("RER", "A");
+	expect(parseRoute(path + "?avec=transilien-h")).toEqual({ page: "history", line: "rer-a", against: "transilien-h" });
+	for (const value of ["rer-a", "rer-a/b", "bus-1", ""])
+	{
+		expect(parseRoute(path + "?avec=" + value)).toEqual(parseRoute(path));
+	}
+});
