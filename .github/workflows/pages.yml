@@ -28,9 +28,13 @@ jobs:
         run: bash deploy/fetch-figures.sh origin site/public/data
 
       - uses: actions/setup-python@v6
-        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
         with:
           python-version-file: .python-version
+
+      - name: Refresh Paris routes and SNCF figures
+        env:
+          PYTHONPATH: src
+        run: python -m passagereel.idf_site site/public/ile-de-france --fallback
 
       - name: Retrieve the last successful ZOU report
         if: vars.CLOUDFLARE_ACCOUNT_ID != ''
