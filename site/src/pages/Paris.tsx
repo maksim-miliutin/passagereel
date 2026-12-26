@@ -4,7 +4,7 @@ import { formatCount, formatDay } from "../figures";
 import { type Area, type Commune, type Directory, type Service, areas, directory, findCities, findServices, modes, services } from "../idf";
 import { useLoad } from "../load";
 import { routeHash } from "../routes";
-import { SaveTown } from "../SaveTown";
+import { Favorites, SaveTown } from "../SaveTown";
 import { Broken, Frame, Notice, Waiting } from "../ui";
 
 const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -57,6 +57,7 @@ export function ParisCard()
 			)}
 			{report.state === "ready" && paris && <RailPreview city={paris} month={report.value.month} />}
 			<Scope />
+			{report.state === "ready" && <Favorites cities={report.value.cities} />}
 			<a href={link("region")}>Chercher une commune →</a>
 		</section>
 	);
@@ -99,6 +100,7 @@ function Cities({ area, data }: { area: Area; data: Directory })
 	return (
 		<>
 			<h1>{areas[area]}</h1>
+			<Favorites cities={data.cities} />
 			<p>{area === "grand-paris" ? "Les communes de la métropole, Paris compris."
 				: area === "agglomeration" ? "L’unité urbaine de Paris définie par l’Insee."
 					: "Paris et les sept autres départements de la région."}</p>

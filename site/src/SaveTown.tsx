@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import type { Commune } from "./idf";
+import { routeHash } from "./routes";
 import { savedCodes, updateSaved } from "./saved";
 
 function read()
@@ -52,5 +54,23 @@ export function SaveTown({ code }: { code: string })
 			<p role="status" className="aside">{codes === null ? "Favoris indisponibles dans ce navigateur."
 				: active ? "Commune enregistrée sur cet appareil." : "Vos favoris restent dans ce navigateur."}</p>
 		</div>
+	);
+}
+
+export function Favorites({ cities }: { cities: Commune[] })
+{
+	const { codes } = useSaved();
+	const towns = codes?.flatMap(code => cities.find(city => city.code === code) ?? []);
+	if (!towns?.length) return null;
+
+	return (
+		<nav aria-label="Mes communes" className="idf-scope">
+			<strong>Mes communes</strong>
+			{towns.map(city => (
+				<a key={city.code} href={routeHash({ page: "idf", place: city.code })}>
+					{city.name} ({city.code.slice(0, 2)})
+				</a>
+			))}
+		</nav>
 	);
 }
