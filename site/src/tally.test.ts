@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { Counts, Direction, LinePeriod, Stop } from "./figures";
-import { dayTypes, directionTotal, hours, pickDirection, sameStop, stopTotal, sum, tenBuses } from "./tally";
+import { dayLabel, dayTypes, directionTotal, hours, pickDirection, sameStop, stopTotal, sum, tenBuses } from "./tally";
 
 function counts(on_time: number, late: number, early: number, more: Partial<Counts> = {}): Counts
 {
@@ -100,4 +100,11 @@ describe("which direction and which stop", () =>
 		expect(sameStop({ direction: 1, stops: [stop("Q", "", {})] }, stop("X", "", {}))).toBeNull();
 		expect(sameStop(BACK, null)).toBeNull();
 	});
+});
+
+test("do not call Christmas on a Friday a Sunday", () =>
+{
+	expect(dayLabel("sunday", { from: "2026-12-25", to: "2026-12-25" })).toBe("ce jour férié");
+	expect(dayLabel("sunday", { from: "2026-12-27", to: "2026-12-27" })).toBe("le dimanche");
+	expect(dayLabel("sunday", { from: "2026-12-25", to: "2026-12-27" })).toBe("les dimanches et jours fériés");
 });

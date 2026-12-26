@@ -5,8 +5,20 @@ import type { Counts, DayType, Direction, LinePeriod, Stop } from "./figures";
 export const DAY_TYPES: { key: DayType; label: string; when: string }[] = [
 	{ key: "weekday", label: "En semaine", when: "en semaine" },
 	{ key: "saturday", label: "Le samedi", when: "le samedi" },
-	{ key: "sunday", label: "Le dimanche", when: "le dimanche" },
+	{ key: "sunday", label: "Dimanches et jours fériés", when: "les dimanches et jours fériés" },
 ];
+
+// The collector groups holidays with Sundays. A single non-Sunday in this
+// bucket is necessarily a holiday, without duplicating the French calendar.
+export function dayLabel(day: DayType, { from, to }: Pick<LinePeriod, "from" | "to">): string
+{
+	if (day === "sunday" && from === to)
+	{
+		return new Date(from + "T00:00:00Z").getUTCDay() === 0 ? "le dimanche" : "ce jour férié";
+	}
+
+	return DAY_TYPES.find(d => d.key === day)?.when ?? "";
+}
 
 const EMPTY: Counts = {
 	planned: 0,

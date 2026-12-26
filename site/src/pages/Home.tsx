@@ -7,6 +7,7 @@ import { useLoad } from "../load";
 import { routeHash } from "../routes";
 import { Scene } from "../scene";
 import { Frame, SOURCE } from "../ui";
+import { Overview } from "./Overview";
 
 const zou = "zou-express";
 const source = "https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3";
@@ -67,28 +68,31 @@ export function NetworkCards({ networks, status }: {
 
 	return (
 		<>
-			<details className="card">
-				<summary>
-					<Icon name="bus" tile />
-					<span><b>ZOU! Express</b><small>Provence-Alpes-Côte d’Azur</small></span>
-					<em aria-live="polite">{label(status)}</em><i aria-hidden="true" />
-				</summary>
-				{available?.last_day && (
-					<p>Dernière journée analysée le {available.last_day.split("-").reverse().join("/")}.</p>
-				)}
-				{status && (
-					<p>
-						{status.latest !== null && <>Dernier relevé à {paris.format(status.latest * 1000)} (heure de Paris). </>}
-						Sur la dernière heure, {status.received} relevé{status.received === 1 ? "" : "s"} reçu{status.received === 1 ? "" : "s"} sur {status.attempts} tentative{status.attempts === 1 ? "" : "s"}.
-					</p>
-				)}
-				<p>
-					{available
-						? <a href={routeHash({ page: "network", network: zou })}>Voir les arrêts et les lignes</a>
-						: "Les statistiques de ponctualité ne sont pas encore disponibles."}
-					{" · "}<a href={source}>Voir la source</a>
-				</p>
-			</details>
+			<div className="card">
+				<details>
+					<summary>
+						<Icon name="bus" tile />
+						<span><b>ZOU! Express</b><small>Provence-Alpes-Côte d’Azur</small></span>
+						<em aria-live="polite">{label(status)}</em><i aria-hidden="true" />
+					</summary>
+					{available?.last_day && (
+						<p>Dernière journée analysée le {available.last_day.split("-").reverse().join("/")}.</p>
+					)}
+					{status && (
+						<p>
+							{status.latest !== null && <>Dernier relevé à {paris.format(status.latest * 1000)} (heure de Paris). </>}
+							Sur la dernière heure, {status.received} relevé{status.received === 1 ? "" : "s"} reçu{status.received === 1 ? "" : "s"} sur {status.attempts} tentative{status.attempts === 1 ? "" : "s"}.
+						</p>
+					)}
+					<p><a href={source}>Voir la source</a></p>
+				</details>
+				{available ? (
+					<>
+						<Overview id={zou} />
+						<a className="find-stop" href={routeHash({ page: "network", network: zou })}>Chercher un arrêt ou une adresse →</a>
+					</>
+				) : <p className="report">Les statistiques de ponctualité ne sont pas encore disponibles.</p>}
+			</div>
 			{networks.filter(network => network.id !== zou).map(network => (
 				<a key={network.id} className="card routes" href={routeHash({ page: "network", network: network.id })}>
 					{network.place && network.place + " · "}{network.name} →

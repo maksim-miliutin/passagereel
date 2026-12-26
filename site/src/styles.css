@@ -1231,3 +1231,122 @@ details p {
 		overflow-wrap: anywhere;
 	}
 }
+
+.report {
+	padding: 18px 22px;
+	border-top: 1px solid var(--rule);
+	color: var(--muted);
+}
+.report-date,
+.report-totals b,
+.report-tools h3 {
+	color: var(--ink);
+	font-weight: 700;
+}
+.report-totals,
+.report-tools {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.report-totals {
+	margin: 12px 0 8px;
+	background: var(--sky-soft);
+	padding: 16px;
+	border-radius: var(--radius);
+	color: var(--accent);
+}
+.report-totals > div {
+	display: grid;
+	gap: 3px;
+}
+.report-totals > div + div {
+	border-left: 1px solid var(--rail);
+	padding-left: 18px;
+}
+.report-totals strong {
+	font-size: 2rem;
+	line-height: 1;
+}
+.report-tools {
+	margin: 22px 0 6px;
+	justify-content: space-between;
+}
+.report-tools h3 {
+	margin: 0;
+	font-size: 1.25rem;
+}
+.report-tools input {
+	box-sizing: border-box;
+	min-width: 0;
+	width: min(60%, 18rem);
+}
+.report-lines {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 22px;
+	list-style: none;
+	padding: 0;
+	margin: 12px 0;
+}
+.report-lines a {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 10px;
+	align-items: center;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 12px 0;
+	border-top: 1px solid var(--rule);
+	text-decoration: none;
+	line-height: 1.22;
+	overflow-wrap: anywhere;
+}
+.report-lines a:hover {
+	background: var(--sky-soft);
+}
+.report-lines small {
+	display: block;
+	margin-top: 3px;
+	color: var(--muted);
+	font-weight: 400;
+	font-size: 0.875rem;
+}
+.report .pill-link {
+	color: var(--accent);
+}
+.report .pill-link:hover {
+	background: var(--sky-soft);
+}
+.find-stop {
+	display: block;
+	border-top: 1px solid var(--rule);
+	padding: 15px 22px;
+	font-weight: 700;
+}
+@media (max-width: 680px) {
+	.report, .find-stop {
+		padding: 14px;
+	}
+	.report-lines {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.report-totals {
+		display: grid;
+		gap: 8px;
+		padding: 12px;
+	}
+	.report-totals > div:first-child {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px;
+	}
+	.report-totals > div + div {
+		padding: 0;
+		border: none;
+	}
+	.report-tools {
+		gap: 8px;
+	}
+}

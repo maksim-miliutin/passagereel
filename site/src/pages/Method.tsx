@@ -83,7 +83,7 @@ export function Method()
 				<h2>Ce que montrent les pages</h2>
 				<ul>
 					<li>Les 30 derniers jours, et tout depuis le début de la collecte.</li>
-					<li>Les jours de semaine, le samedi et le dimanche à part, heure par heure, à l'heure locale.</li>
+					<li>Les jours de semaine, les samedis et les dimanches sont analysés séparément, heure par heure, à l’heure locale. Les jours fériés sont regroupés avec les dimanches.</li>
 					<li>
 						Avec moins de {MIN_MEASURES} passages mesurés, le site n'affiche pas de pourcentage&nbsp;: il dirait plus
 						sur le hasard que sur la ligne.
