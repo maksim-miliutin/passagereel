@@ -7,7 +7,7 @@ import type { Point } from "./nearby";
 export type Route =
 	| { page: "home" }
 	| { page: "method" }
-	| { page: "history"; line: string }
+	| { page: "history"; line: string; against?: string }
 	| { page: "idf"; place: string }
 	| { page: "network"; network: string }
 	| { page: "near"; network: string; at: Point }
@@ -36,6 +36,11 @@ export function parseRoute(hash: string): Route
 	const [first, second, third] = parts;
 	if (first === "idf" && second === "historique" && parts.length === 3 && third && /^(rer|transilien)-[a-z]$/u.test(third))
 	{
+		const against = new URLSearchParams(rawQuery).get("avec");
+		if (against && against !== third && /^(rer|transilien)-[a-z]$/u.test(against))
+		{
+			return { page: "history", line: third, against };
+		}
 		return { page: "history", line: third };
 	}
 
@@ -94,7 +99,7 @@ export function routeHash(route: Route): string
 		case "method":
 			return "#methode";
 		case "history":
-			return `#idf/historique/${route.line}`;
+			return `#idf/historique/${route.line}` + (route.against ? "?avec=" + route.against : "");
 		case "idf":
 			return `#idf/${route.place}`;
 		case "network":
