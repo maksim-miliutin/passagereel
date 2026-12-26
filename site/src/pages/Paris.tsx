@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { formatCount, formatDay } from "../figures";
+import { historyLink } from "../history";
 import { type Area, type Commune, type Directory, type Service, areas, directory, findCities, findServices, modes, services } from "../idf";
 import { useLoad } from "../load";
 import { routeHash } from "../routes";
@@ -37,9 +38,12 @@ function RailPreview({ city, month }: { city: Commune; month: string })
 			<p>Voyageurs à l’heure sur chaque ligne · SNCF · {monthName.format(new Date(month + "-01T00:00:00Z"))}</p>
 			<ul className="idf-rates">
 				{trains.map(train => (
-					<li key={train.id}>RER {train.number} <b>{percent.format(train.rate)} %</b></li>
+					<li key={train.id}>
+						<a href={historyLink("RER", train.number)}>RER {train.number} <b>{percent.format(train.rate)} %</b></a>
+					</li>
 				))}
 			</ul>
+			<p className="aside">Sélectionnez un RER pour voir les 12 derniers mois et les lignes Transilien.</p>
 		</div>
 	);
 }
@@ -170,6 +174,9 @@ export function Lines({ lines, month }: { lines: Service[]; month: string })
 							<em>{line.rate === null ? "Arrêts seuls" : percent.format(line.rate) + " %"}</em>
 							<i aria-hidden="true" />
 						</summary>
+						{line.rate !== null && (
+							<p><a href={historyLink(modes[line.mode] ?? "", line.number)}>Voir les 12 derniers mois →</a></p>
+						)}
 						<p>{line.stops.join(" · ")}</p>
 					</details>
 				))}

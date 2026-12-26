@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { History } from "./pages/History";
 import { Home } from "./pages/Home";
 import { LinePage } from "./pages/LinePage";
 import { Method } from "./pages/Method";
@@ -33,6 +34,8 @@ export function App()
 			return <Home />;
 		case "method":
 			return <Method />;
+		case "history":
+			return <History line={route.line} />;
 		case "idf":
 			return <Paris place={route.place} />;
 		case "network":

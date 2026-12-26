@@ -1487,3 +1487,36 @@ details p {
 	color: var(--accent);
 	font-size: 1.25rem;
 }
+
+.idf-rates a {
+	display: block;
+	text-decoration: none;
+}
+.idf-rates a:hover {
+	text-decoration: underline;
+}
+.idf-rates + .aside {
+	margin-top: 8px;
+}
+.rail-table summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--accent);
+}
+.rail-table table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 12px;
+}
+.rail-table th,
+.rail-table td {
+	text-align: left;
+	padding: 8px 0;
+	border-top: 1px solid var(--rule);
+}
+.rail-table tr > :last-child {
+	text-align: right;
+}
+.rail-table tbody th {
+	font-weight: 400;
+}

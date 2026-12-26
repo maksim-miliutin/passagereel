@@ -55,7 +55,7 @@ export function findServices(lines: Service[], mode: string, query: string): Ser
 		|| a.number.localeCompare(b.number, "fr", { numeric: true }));
 }
 
-async function read(file: string): Promise<unknown>
+export async function read(file: string): Promise<unknown>
 {
 	const path = `ile-de-france/${file}.json`;
 	const response = await fetch(path, { cache: "no-cache" });
