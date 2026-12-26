@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # One publication at a time, and a newer one never cancels one already going out.
 concurrency:
@@ -25,6 +26,25 @@ jobs:
 
       - name: figures
         run: bash deploy/fetch-figures.sh origin site/public/data
+
+      - uses: actions/setup-python@v6
+        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+        with:
+          python-version-file: .python-version
+
+      - name: Retrieve the last successful ZOU report
+        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy/restore-zou.sh zou-site data/report
+
+      - name: Install ZOU figures
+        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          if test -d data/report; then
+            python -m pip install .
+            python -m passagereel.zou_site install data/report site/public/data
+          fi
 
       - uses: actions/setup-node@v7
         with:

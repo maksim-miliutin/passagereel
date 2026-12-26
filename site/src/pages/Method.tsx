@@ -14,8 +14,7 @@ export function Method()
 					<h1>Comment on compte</h1>
 				</div>
 				<p>
-					Les choix ci-dessous sont ceux de PassageRéel, pas une norme officielle. Ils sont appliqués de la
-					même façon à toutes les lignes et à tous les réseaux.
+					Les choix ci-dessous sont ceux de PassageRéel, pas une norme officielle.
 				</p>
 			</div>
 
@@ -50,6 +49,14 @@ export function Method()
 
 			<section className="prose">
 				<h2>Ce qui ne compte pas comme une mesure</h2>
+				<p>
+					Pour ZOU! Express, une prévision seule ne suffit pas. Le flux doit encore donner
+					l’heure du passage dans les cinq minutes qui suivent. Les lectures doivent encadrer
+					l’horaire prévu et l’heure annoncée, sans intervalle de plus de cinq minutes.
+					On écarte les heures identiques à plusieurs arrêts d’une même course.
+					Une journée terminée est retenue si la collecte couvre au moins 80 % des passages
+					prévus et si au moins un passage est mesurable.
+				</p>
 				<ul>
 					<li>
 						Un passage dont le flux ne dit rien reste <strong>sans données</strong>.
@@ -59,7 +66,7 @@ export function Method()
 						le flux semble recopier l'horaire au lieu de suivre le véhicule.
 					</li>
 					<li>
-						Quand un arrêt sort du flux avant son heure, la dernière heure annoncée n'est retenue que si elle a
+						Pour les autres réseaux, quand un arrêt sort du flux avant son heure, la dernière heure annoncée n'est retenue que si elle a
 						été donnée au plus {inMinutes(FRESH)} avant.
 					</li>
 					<li>

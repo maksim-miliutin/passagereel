@@ -85,6 +85,7 @@ export type Line = {
 
 // One network the site can show, as data/networks.json lists it.
 export type NetworkListing = {
+	last_day?: string;
 	id: string;
 	name: string;
 	place: string; // the city or region people choose it by
