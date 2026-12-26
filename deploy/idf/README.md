@@ -29,3 +29,11 @@ counts passengers reaching their destination less than five minutes late across 
 There is no city average. Shared stop names are collapsed for display within one line and
 commune. Stop names are alphabetical, not the order of travel. No live PRIM key, D1 access
 or ZOU changes are required for these files.
+
+## Rolling rail history
+
+The same export also produces history.json once per build, shared by every commune.
+The last published month anchors twelve consecutive calendar months. An absent
+line value stays null, including at the edges. A missing entire month rejects the
+refresh so Pages can use the coherent checked-in snapshot. Never average the
+percentages to estimate annual passenger punctuality without passenger counts.
