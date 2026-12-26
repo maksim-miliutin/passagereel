@@ -1638,3 +1638,41 @@ details p {
 .trend-range b {
 	font-size: 1.2rem;
 }
+
+.comparison ol {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.comparison li {
+	border-top: 1px solid var(--rule);
+	margin-top: 14px;
+	padding-top: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.comparison li div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 4px;
+	flex-wrap: wrap;
+}
+.comparison li span:first-child {
+	width: 6.3em;
+}
+.comparison .meter {
+	flex: 1;
+	height: 7px;
+	border-radius: 6px;
+	background: var(--rail);
+	overflow: hidden;
+}
+.comparison .meter i {
+	display: block;
+	height: 100%;
+	background: var(--accent);
+}
+.comparison div:last-child i {
+	background: #148170;
+}
