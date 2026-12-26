@@ -7,6 +7,7 @@ import { useLoad } from "../load";
 import { routeHash } from "../routes";
 import { Scene } from "../scene";
 import { Frame, SOURCE } from "../ui";
+import { ParisCard } from "./Paris";
 import { Overview } from "./Overview";
 
 const zou = "zou-express";
@@ -111,13 +112,14 @@ export function Home()
 		<Frame>
 			<div className="intro">
 				<div className="lead">
-					<h1>Votre bus est-il vraiment à l’heure&nbsp;?</h1>
-					<p>Comparez les horaires prévus aux passages annoncés en temps réel par votre réseau.</p>
+					<h1>Votre transport est-il vraiment à l’heure&nbsp;?</h1>
+					<p>Consultez les lignes de votre commune et les chiffres de ponctualité disponibles.</p>
 				</div>
 				<div className="scene-card"><Scene /></div>
 			</div>
+			<ParisCard />
 			<section className="net">
-				<h2>Votre réseau</h2>
+				<h2>Autres réseaux</h2>
 				<NetworkCards networks={networks.state === "ready" ? networks.value : []} status={status} />
 				{networks.state === "failed" && <p role="status">Impossible de charger la liste des réseaux.</p>}
 				<p className="aside">Votre réseau manque&nbsp;? <a href={SOURCE + "/issues"}>Signalez-le sur GitHub</a></p>

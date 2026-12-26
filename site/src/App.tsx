@@ -4,6 +4,7 @@ import { Home } from "./pages/Home";
 import { LinePage } from "./pages/LinePage";
 import { Method } from "./pages/Method";
 import { Near } from "./pages/Near";
+import { Paris } from "./pages/Paris";
 import { Where } from "./pages/Where";
 import { parseRoute } from "./routes";
 import { Frame, Notice } from "./ui";
@@ -32,6 +33,8 @@ export function App()
 			return <Home />;
 		case "method":
 			return <Method />;
+		case "idf":
+			return <Paris place={route.place} />;
 		case "network":
 			return <Where network={route.network} />;
 		case "near":

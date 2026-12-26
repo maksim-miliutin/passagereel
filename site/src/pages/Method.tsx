@@ -14,12 +14,26 @@ export function Method()
 					<h1>Comment on compte</h1>
 				</div>
 				<p>
-					Les choix ci-dessous sont ceux de PassageRéel, pas une norme officielle.
+					Les données franciliennes et les mesures ZOU! utilisent deux méthodes différentes.
 				</p>
 			</div>
 
 			<section className="prose">
-				<h2>Ce qui est comparé</h2>
+				<h2>Paris et Île-de-France</h2>
+				<p>
+					Les arrêts sont rattachés aux communes par leur code Insee dans le référentiel
+					d’Île-de-France Mobilités. Paris appartient à la fois à la métropole du Grand Paris
+					et à l’unité urbaine de Paris. Les périmètres se recoupent.
+				</p>
+				<p>
+					La SNCF publie la part mensuelle des voyageurs arrivés avec moins de cinq minutes
+					de retard à destination, pour l’ensemble d’une ligne de RER ou de Transilien.
+					Une ligne sans taux est affichée avec ses arrêts uniquement. Ces pourcentages
+					ne sont pas comparables aux passages mesurés sur le réseau ZOU!
+				</p>
+			</section>
+			<section className="prose">
+				<h2>ZOU! Express</h2>
 				<p>
 					Pour chaque passage prévu par l'horaire publié du réseau (GTFS), PassageRéel garde l'heure que le
 					réseau annonce dans son flux temps réel (GTFS-RT) au moment du passage. Ce sont les heures que

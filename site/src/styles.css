@@ -1350,3 +1350,140 @@ details p {
 		gap: 8px;
 	}
 }
+
+.idf {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+.idf-home {
+	padding: 20px 22px;
+	border-top: 4px solid var(--accent);
+}
+.idf-home h2 {
+	font-size: 22px;
+}
+.idf-scope {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.idf-scope a {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	padding: 8px 15px;
+	min-height: 44px;
+	border-radius: 22px;
+	text-decoration: none;
+	background: var(--sky-soft);
+}
+.idf-scope a:hover,
+.idf-scope a[aria-current] {
+	color: white;
+	background: var(--accent);
+}
+.idf-list {
+	display: grid;
+	gap: 8px;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+.idf-list a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	text-decoration: none;
+}
+.idf-list a:hover {
+	text-decoration: underline;
+}
+.idf-list small {
+	color: var(--muted);
+	font-weight: 400;
+}
+.idf-list a small {
+	flex-shrink: 0;
+}
+.idf-list .card,
+.idf-list span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.idf-list details {
+	padding: 0;
+}
+.idf-list summary {
+	display: flex;
+	align-items: center;
+	padding: 12px 14px;
+	gap: 8px;
+}
+.idf-list summary em {
+	margin-left: auto;
+	flex: none;
+}
+.idf-list summary i {
+	flex: none;
+}
+.idf-list details p {
+	padding: 0 14px 14px;
+	line-height: 1.65;
+}
+.idf-info {
+	border-left: 4px solid var(--accent);
+}
+.idf-info p {
+	margin-top: 6px;
+	color: var(--muted);
+}
+.idf-tools {
+	display: grid;
+	grid-template-columns: 2fr 3fr;
+	gap: 10px;
+}
+.idf input,
+.idf select {
+	min-width: 0;
+}
+.idf select {
+	background: var(--card);
+	border: 1px solid var(--rail);
+	color: var(--ink);
+	padding: 8px;
+	border-radius: var(--radius);
+	min-height: 48px;
+}
+@media (max-width: 480px) {
+	.idf-home {
+		padding: 14px;
+	}
+	.idf-tools {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.idf-scope a {
+		padding-inline: 12px;
+	}
+}
+.idf-rates {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+	list-style: none;
+	gap: 8px;
+	margin: 8px 0 0;
+	padding: 0;
+}
+.idf-rates li {
+	text-align: center;
+	background: var(--bg);
+	border-radius: var(--radius);
+	padding: 8px 0;
+	font-size: 0.9rem;
+}
+.idf-rates b {
+	display: block;
+	color: var(--accent);
+	font-size: 1.25rem;
+}
