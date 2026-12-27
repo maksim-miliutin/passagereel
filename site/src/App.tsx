@@ -4,6 +4,7 @@ import { History } from "./pages/History";
 import { Ranking } from "./pages/Ranking";
 import { Towns } from "./pages/Towns";
 import { Sources } from "./pages/Sources";
+import { Install } from "./pages/Install";
 import { Home } from "./pages/Home";
 import { LinePage } from "./pages/LinePage";
 import { Lyon } from "./pages/Lyon";
@@ -42,6 +43,8 @@ export function App()
 			return <Towns />;
 		case "sources":
 			return <Sources />;
+		case "install":
+			return <Install />;
 		case "method":
 			return <Method />;
 		case "history":
