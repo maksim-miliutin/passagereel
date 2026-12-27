@@ -40,6 +40,26 @@ def journeys(page: Page, base: str) -> None:
     fits(page)
 
 
+def outages(page: Page, base: str) -> None:
+    page.goto(base + "#donnees/etat")
+    status = page.locator("section [role=status]")
+    expect(status).to_have_count(5)
+    expect(status.first).to_contain_text("communes")
+    expect(status.last).to_contain_text("indisponibles")
+    page.get_by_text("Vérifier à nouveau").click()
+    expect(status.nth(1)).to_contain_text("lignes")
+    fits(page)
+    page.get_by_text("Installer PassageRéel").click()
+    page.wait_for_function("navigator.serviceWorker.controller !== null")
+    page.context.set_offline(True)
+    page.reload()
+    expect(page.locator("h1")).to_have_text("Hors connexion")
+    page.context.set_offline(False)
+    page.get_by_text("Réessayer").click()
+    expect(page.locator("h1")).to_have_text("Installer PassageRéel")
+    fits(page)
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1] / "dist"
     handler = partial(Handler, directory=str(root))
@@ -54,6 +74,7 @@ def main() -> None:
             page.on("pageerror", lambda error, log=errors: log.append(str(error)))
             page.route("https://**", lambda route: route.abort())
             journeys(page, base)
+            outages(page, base)
             assert not errors, errors
             page.context.close()
             print(f"Chromium {width}px OK", flush=True)
