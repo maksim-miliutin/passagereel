@@ -1,3 +1,4 @@
+import { download } from "../csv";
 import { useState } from "react";
 
 import {
@@ -82,6 +83,15 @@ export function Report({ network, stops }: { network: Network; stops?: Stops })
 					</li>
 				))}
 			</ul>
+			{matches.length > 0 && (
+				<button className="quiet" onClick={() => download(network.id + "-" + network.last_day, [
+					["Réseau", "Début", "Fin", "Ligne", "Terminus", "Prévus", "Mesurés", "À l’heure", "En avance", "En retard", "Annulés", "Non desservis", "Sans données"],
+					...matches.map(({ line, counts, destinations }) => [
+						network.name, network.periods["30d"].from, network.periods["30d"].to, line.route, destinations,
+						counts.planned, counts.measured, counts.on_time, counts.early, counts.late, counts.canceled, counts.skipped, counts.missing,
+					]),
+				])}>Télécharger les résultats ({matches.length}, CSV)</button>
+			)}
 			{!matches.length && <p role="status">Aucune ligne trouvée.</p>}
 			{!term && lines.length > preview && (
 				<button type="button" className="pill-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>

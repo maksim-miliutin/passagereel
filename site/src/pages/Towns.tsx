@@ -1,3 +1,4 @@
+import { download } from "../csv";
 import { useState } from "react";
 import { type Coverage, differences, lyonCoverage, parisCoverage } from "../coverage";
 import { formatDay } from "../figures";
@@ -75,6 +76,10 @@ function Pair({ data, region }: { data: Source; region: Region })
 							<tr key={label}><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>
 						))}</tbody>
 					</table>
+					<button className="quiet" onClick={() => download("desserte-" + first.code + "-" + second.code, [
+						["Indicateur au " + data.day, first.name + " (" + first.code + ")", second.name + " (" + second.code + ")"],
+						...differences(result.value[0], result.value[1]),
+					])}>Télécharger la comparaison (CSV)</button>
 				</div>
 			)}
 			<p className="aside">{region === "idf" ? "Île-de-France Mobilités · Un nom partagé par plusieurs quais compte une fois."
