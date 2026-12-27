@@ -1,0 +1,33 @@
+import { afterEach, expect, test, vi } from "vitest";
+
+import { type Stop, localStops, searchTowns, services, stops } from "./lyon";
+
+const towns = [{ code: "69081", name: "Écully", metro: true, count: 4, postal: ["69130"] }];
+const points: Stop[] = [{
+	id: 1, city: "69123", district: "69382", source: "tcl", name: "Bellecour",
+	x: 4.83, y: 45.75, services: { A: ["A", "R"] },
+}];
+
+afterEach(() => vi.unstubAllGlobals());
+
+test("keep Lyon and its districts in the same directory", () =>
+{
+	expect(searchTowns(towns, "metropole", "ecully")).toEqual(towns);
+	expect(searchTowns([{ ...towns[0]!, metro: false }], "metropole", "")).toEqual([]);
+	expect(localStops(points, "69123")).toEqual(points);
+	expect(localStops(points, "69382")).toEqual(points);
+	expect(localStops(points, "69383")).toEqual([]);
+});
+
+test("find local lines by stop without repeating directions", () =>
+{
+	const lines = ["A", "B"].map(code => ({ code, ends: [], mode: "Métro", color: "#112233" }));
+	expect(services(lines, points, "", "bellecour")).toEqual([lines[0]]);
+	expect(services(lines, points, "Bus", "")).toEqual([]);
+});
+
+test("reject a mixed snapshot", async () =>
+{
+	vi.stubGlobal("fetch", async () => Response.json({ day: "2026-12-15", points }));
+	await expect(stops("2026-12-26")).rejects.toThrow("Stale");
+});
