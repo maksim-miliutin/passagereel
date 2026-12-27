@@ -9,7 +9,7 @@ export type Route =
 	| { page: "method" }
 	| { page: "history"; line: string; against?: string }
 	| { page: "lyon"; place: string; line?: string }
-	| { page: "idf"; place: string }
+	| { page: "idf"; place: string; service?: string }
 	| { page: "network"; network: string }
 	| { page: "near"; network: string; at: Point }
 	| { page: "line"; network: string; line: string; direction: number | null; stop: string | null }
@@ -56,6 +56,8 @@ export function parseRoute(hash: string): Route
 
 	if (first === "idf" && parts.length === 2 && second && /^(grand-paris|agglomeration|region|[0-9]{5})$/u.test(second))
 	{
+		const service = new URLSearchParams(rawQuery).get("ligne");
+		if (service && /^\d{5}$/u.test(second)) return { page: "idf", place: second, service };
 		return { page: "idf", place: second };
 	}
 
@@ -113,7 +115,7 @@ export function routeHash(route: Route): string
 		case "lyon":
 			return "#lyon/" + route.place + (route.line ? "/ligne/" + route.line : "");
 		case "idf":
-			return `#idf/${route.place}`;
+			return `#idf/${route.place}` + (route.service ? "?ligne=" + encodeURIComponent(route.service) : "");
 		case "network":
 			return `#${route.network}`;
 		case "near":
