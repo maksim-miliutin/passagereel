@@ -13,3 +13,4 @@ probe-out/
 node_modules/
 site/dist/
 site/public/data/
+site/public/lyon/
