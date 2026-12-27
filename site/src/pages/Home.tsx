@@ -122,6 +122,7 @@ export function Home()
 			<FavoriteLines />
 			<ParisCard />
 			<LyonCard />
+			<a className="card" href="#communes/comparer">Comparer la desserte de deux communes →</a>
 			<section className="net">
 				<h2>Autres réseaux</h2>
 				<NetworkCards networks={networks.state === "ready" ? networks.value : []} status={status} />

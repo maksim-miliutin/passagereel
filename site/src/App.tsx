@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { History } from "./pages/History";
 import { Ranking } from "./pages/Ranking";
+import { Towns } from "./pages/Towns";
 import { Home } from "./pages/Home";
 import { LinePage } from "./pages/LinePage";
 import { Lyon } from "./pages/Lyon";
@@ -36,6 +37,8 @@ export function App()
 			return <Home />;
 		case "ranking":
 			return <Ranking />;
+		case "towns":
+			return <Towns />;
 		case "method":
 			return <Method />;
 		case "history":
