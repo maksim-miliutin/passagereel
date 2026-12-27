@@ -85,6 +85,15 @@ def main() -> None:
                     return request(input, options);
                 };
             """)
+            page.goto(base + "communes/")
+            page.get_by_text("Paris (75)", exact=True).click()
+            expect(page.locator("h1")).to_contain_text("Transports à Paris")
+            expect(page.locator('link[rel="canonical"]')).to_have_attribute(
+                "href", "https://passagereel.org/communes/75056/"
+            )
+            fits(page)
+            page.get_by_text("Consulter la fiche interactive de Paris").click()
+            expect(page).to_have_url(base + "#idf/75056")
             journeys(page, base)
             outages(page, base)
             assert not errors, errors
