@@ -1,0 +1,40 @@
+"""Public sources only. No account or real-time credentials are required."""
+
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+from .lyon_geo import DEPARTMENTS, DISTRICTS
+
+GEO = "https://geo.api.gouv.fr"
+SOURCES = {
+    "metro": f"{GEO}/epcis/200046977/communes?fields=code,nom",
+    **{
+        d: (
+            f"{GEO}/departements/{d}/communes?format=geojson&geometry=contour"
+            "&fields=code,nom,codesPostaux"
+        )
+        for d in DEPARTMENTS
+    },
+    **{
+        c: f"{GEO}/communes/{c}?format=geojson&geometry=contour&type=arrondissement-municipal"
+        for c in DISTRICTS
+    },
+}
+
+
+def download(root: Path) -> None:
+    root.mkdir(exist_ok=True, parents=True)
+    for name, url in SOURCES.items():
+        for attempt in range(3):
+            try:
+                with urlopen(url, timeout=45) as response:
+                    data = response.read(40_000_001)
+                if len(data) > 40_000_000 or not data.lstrip().startswith((b"{", b"[")):
+                    raise ValueError(f"Unexpected response for {name}")
+                (root / f"{name}.json").write_bytes(data)
+                break
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(2**attempt)
