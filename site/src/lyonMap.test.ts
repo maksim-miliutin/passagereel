@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 
-import { geometry, projection } from "./lyonMap";
+import { geometry, labels, projection } from "./lyonMap";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -23,4 +23,12 @@ test("do not pair stale geometry with a new set of stops", async () =>
 	await expect(geometry("../A", "2026-12-26")).rejects.toThrow("Invalid line");
 	expect(fetcher).not.toHaveBeenCalled();
 	await expect(geometry("A", "2026-12-26")).rejects.toThrow("Invalid route");
+});
+
+test("labels stay inside the viewport and skip nearby platforms", () =>
+{
+	const points = [100, 105, 250, 400].map(y => ({
+		id: y, y, x: 100, city: "69123", district: null, source: "tcl" as const, services: {}, name: String(y),
+	}));
+	expect(labels(points, (x, y) => [x, y], { x: 300, y: 190, zoom: 1 }).map(p => p.id)).toEqual([100, 250]);
 });

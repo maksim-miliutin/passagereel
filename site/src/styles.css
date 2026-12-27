@@ -1713,3 +1713,11 @@ details p {
 .tcl-controls button:disabled {
 	opacity: 0.45;
 }
+@media (max-width: 520px) {
+	.tcl-controls strong {
+		flex-basis: 100%;
+	}
+	.tcl-controls .quiet {
+		margin-left: auto;
+	}
+}

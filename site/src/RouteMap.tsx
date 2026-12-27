@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 
 import { useLoad } from "./load";
 import type { Line, Stop } from "./lyon";
-import { type Pair, geometry, projection } from "./lyonMap";
+import { type Pair, geometry, labels, projection } from "./lyonMap";
 
 type Props = { day: string; line: Line; points: Stop[]; visible: Stop[] };
 const initial = { x: 300, y: 190, zoom: 1 };
@@ -75,6 +75,14 @@ export function RouteMap({ day, line, points, visible }: Props)
 							onClick={() => focus(point)}><title>{point.name} · {point.id}</title></circle>
 					);
 				})}
+				{labels(selected ? [selected] : visible, xy, view).map(label => (
+					<text key={label.id} x={label.x + (label.right ? -16 : 16) / zoom} y={label.y}
+						textAnchor={label.right ? "end" : "start"} dominantBaseline="middle"
+						fontSize={22 / zoom} fontWeight="700" fill="#0b3a75" stroke="white" strokeWidth={6 / zoom}
+						paintOrder="stroke" pointerEvents="none">
+						{label.name.length > 19 ? label.name.slice(0, 17) + "…" : label.name}
+					</text>
+				))}
 			</svg>
 			<select aria-label="Centrer sur un arrêt" value={selected?.id ?? ""}
 				onChange={event => focus(visible.find(p => String(p.id) === event.target.value))}>
