@@ -40,7 +40,7 @@ export function App()
 		case "lyon":
 			return <Lyon place={route.place} line={route.line} />;
 		case "idf":
-			return <Paris place={route.place} />;
+			return <Paris service={route.service} place={route.place} />;
 		case "network":
 			return <Where network={route.network} />;
 		case "near":

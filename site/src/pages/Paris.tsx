@@ -1,3 +1,4 @@
+import { Pin } from "../FavoriteLines";
 import { useState } from "react";
 
 import { formatCount, formatDay } from "../figures";
@@ -68,7 +69,7 @@ export function ParisCard()
 	);
 }
 
-export function Paris({ place }: { place: string })
+export function Paris({ place, service }: { place: string; service?: string })
 {
 	const report = useLoad(directory, "idf");
 	const area = Object.hasOwn(areas, place) ? place as Area : null;
@@ -81,7 +82,7 @@ export function Paris({ place }: { place: string })
 				{report.state === "loading" ? <Waiting /> : report.state !== "ready" ? <Broken /> : (
 					<>
 						{area ? <Cities key={area} area={area} data={report.value} />
-							: city ? <City key={place} city={city} month={report.value.month} />
+							: city ? <City service={service} key={place + (service ?? "")} city={city} month={report.value.month} />
 								: <Notice icon="stop" title="Commune introuvable" />}
 						<p className="aside">
 							Desserte relevée le {formatDay(report.value.updated)} · <a href="https://prim.iledefrance-mobilites.fr/jeux-de-donnees/arrets-lignes">Île-de-France Mobilités</a>
@@ -137,7 +138,7 @@ function Cities({ area, data }: { area: Area; data: Directory })
 	);
 }
 
-function City({ city, month }: { city: Commune; month: string })
+function City({ city, month, service }: { service?: string; city: Commune; month: string })
 {
 	const rows = useLoad(() => services(city, month), city.code + month);
 	return (
@@ -146,19 +147,21 @@ function City({ city, month }: { city: Commune; month: string })
 			<SaveTown code={city.code} />
 			<p>{city.metro ? "Métropole du Grand Paris · " : ""}{city.urban ? "Agglomération de Paris" : "Île-de-France"}</p>
 			{rows.state === "loading" ? <Waiting /> : rows.state !== "ready" ? <Broken /> : rows.value.length
-				? <Lines lines={rows.value} month={month} />
+				? <Lines town={city} service={service} lines={rows.value} month={month} />
 				: <Notice icon="stop" title="Aucun arrêt recensé dans cette commune" />}
 		</>
 	);
 }
 
-export function Lines({ lines, month }: { lines: Service[]; month: string })
+export function Lines({ lines, month, town, service }: { town?: Commune; service?: string; lines: Service[]; month: string })
 {
 	const [query, setQuery] = useState("");
 	const [mode, setMode] = useState("");
 	const [shown, setShown] = useState(limit);
 	const options = [...new Set(lines.map(line => line.mode))];
 	const results = findServices(lines, mode, query);
+	const index = results.findIndex(item => item.id === service);
+	if (index > 0) results.unshift(...results.splice(index, 1));
 
 	return (
 		<>
@@ -181,7 +184,7 @@ export function Lines({ lines, month }: { lines: Service[]; month: string })
 				`${results.length} ligne${results.length > 1 ? "s" : ""} · Ouvrez une ligne pour voir ses arrêts.`}</p>
 			<div className="idf-list">
 				{results.slice(0, shown).map(line => (
-					<details key={line.id} className="card">
+					<details key={line.id} className="card" open={line.id === service || undefined}>
 						<summary>
 							<span><b>{modes[line.mode] ?? line.mode} {line.number}</b><small>{line.operator}</small></span>
 							<em>{line.rate === null ? "Arrêts seuls" : percent.format(line.rate) + " %"}</em>
@@ -190,6 +193,8 @@ export function Lines({ lines, month }: { lines: Service[]; month: string })
 						{line.rate !== null && (
 							<p><a href={historyLink(modes[line.mode] ?? "", line.number)}>Voir les 12 derniers mois →</a></p>
 						)}
+						{town && <p><Pin href={routeHash({ page: "idf", place: town.code, service: line.id })}
+							label={(modes[line.mode] ?? line.mode) + " " + line.number + " · " + town.name} /></p>}
 						<p>{line.stops.join(" · ")}</p>
 					</details>
 				))}

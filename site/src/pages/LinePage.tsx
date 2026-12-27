@@ -1,3 +1,4 @@
+import { Pin } from "../FavoriteLines";
 import { type CSSProperties, useState } from "react";
 
 import {
@@ -107,6 +108,7 @@ function Page({ network, line, lineKey, entry, direction: wanted, stop: wantedSt
 				<Badge line={paint} large />
 				<h1>{to === "" ? `Ligne ${line.route}` : `vers ${to}`}</h1>
 			</div>
+			<Pin href={href(direction, null)} label={network.name + " · " + line.route + (to ? " vers " + to : "")} />
 			<div className="controls">
 				{other !== null && (
 					<a className="pill-link" href={href(other, sameStop(other, stop))}>
