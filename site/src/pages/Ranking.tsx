@@ -1,3 +1,4 @@
+import { download } from "../csv";
 import { useState } from "react";
 import { historyLink, monthLabel, rateLabel, report, type Report } from "../history";
 import { useLoad } from "../load";
@@ -42,6 +43,10 @@ function Board({ data }: { data: Report })
 					</li>
 				))}
 			</ul>
+			<button className="quiet" onClick={() => download("classement-" + data.months[month], [
+				["Mois", "Rang", "Réseau", "Ligne", "Voyageurs à l’heure (%)"],
+				...rows.map(row => [data.months[month]!, row.rank, row.line.service, row.line.number, row.rate]),
+			])}>Télécharger le classement (CSV)</button>
 			<p className="aside">Source · <a href="https://ressources.data.sncf.com/explore/dataset/ponctualite-mensuelle-transilien/">SNCF</a> · <a href="#methode">Méthode</a></p>
 		</div>
 	);
