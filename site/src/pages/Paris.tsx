@@ -65,6 +65,7 @@ export function ParisCard()
 			<Scope />
 			{report.state === "ready" && <Favorites cities={report.value.cities} />}
 			<a href={link("region")}>Chercher une commune →</a>
+			<a href="#idf/classement">Classement des RER et Transilien →</a>
 		</section>
 	);
 }
