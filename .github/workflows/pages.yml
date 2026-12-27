@@ -36,6 +36,25 @@ jobs:
           PYTHONPATH: src
         run: python -m passagereel.idf_site site/public/ile-de-france --fallback
 
+      - name: Restore the last complete TCL directory
+        uses: actions/cache@v4
+        with:
+          path: site/public/lyon
+          key: lyon-v1-${{ github.run_id }}
+          restore-keys: lyon-v1-
+
+      - name: Refresh Lyon routes and stops
+        env:
+          PYTHONPATH: src
+        run: |
+          if python -m passagereel.lyon_site --target "$RUNNER_TEMP/lyon"; then
+            mkdir -p site/public/lyon
+            cp -R "$RUNNER_TEMP/lyon/." site/public/lyon/
+          else
+            echo "::warning::Could not refresh TCL. Checking the last complete snapshot."
+            test -s site/public/lyon/index.json && test -s site/public/lyon/stops.json || exit 1
+          fi
+
       - name: Retrieve the last successful ZOU report
         if: vars.CLOUDFLARE_ACCOUNT_ID != ''
         env:
