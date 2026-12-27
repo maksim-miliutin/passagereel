@@ -19,6 +19,20 @@ export function Method()
 			</div>
 
 			<section className="prose">
+				<h2>Lyon et sa région</h2>
+				<p>
+					Les arrêts et les tracés proviennent de <a href="https://data.grandlyon.com/portail/fr/jeux-de-donnees/points-arret-reseau-transports-commun-lyonnais/info">SYTRAL Mobilités</a> (Licence Ouverte).
+					Chaque point de montée compte, même si plusieurs quais portent le même nom.
+					Une ligne peut avoir plusieurs terminus. Les services JD figurent avec les transports scolaires.
+				</p>
+				<p>
+					Quand TCL ne précise pas la commune, nous utilisons les coordonnées et les limites de
+					l’<a href="https://geo.api.gouv.fr/">API Découpage administratif</a>.
+					En cas de désaccord, la commune indiquée par TCL reste affichée.
+					Ces données décrivent la desserte. Elles ne mesurent pas la ponctualité.
+				</p>
+			</section>
+			<section className="prose">
 				<h2>Paris et Île-de-France</h2>
 				<p>
 					Les arrêts sont rattachés aux communes par leur code Insee dans le référentiel
