@@ -71,3 +71,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+
+      - name: Check browser journeys
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python e2e/browser.py
