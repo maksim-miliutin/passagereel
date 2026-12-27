@@ -1,8 +1,10 @@
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from passagereel.lyon_geo import Boundaries
+from passagereel.lyon_sources import features
 from passagereel.lyon_stops import serving, stop
 
 
@@ -27,3 +29,10 @@ def test_fill_only_missing_communes() -> None:
     p["insee"] = "69381"
     result = stop(row, bounds, bounds)
     assert (result["city"], result["district"], result["source"]) == ("69123", "69381", "conflict")
+
+
+def test_reject_partial_wfs_layer(tmp_path: Path) -> None:
+    path = tmp_path / "stops.json"
+    path.write_text('{"numberMatched":2,"features":[{}]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="Incomplete"):
+        features(path)

@@ -1,9 +1,12 @@
 """Keep a separate record for each boarding point and direction."""
 
 import re
+from collections import Counter
+from pathlib import Path
 from typing import Any
 
-from .lyon_geo import DISTRICTS, LYON, Boundaries
+from .lyon_geo import DISTRICTS, LYON, Boundaries, geography
+from .lyon_sources import features
 
 
 def serving(value: str) -> dict[str, list[str]]:
@@ -43,3 +46,18 @@ def stop(feature: dict[str, Any], towns: Boundaries, districts: Boundaries) -> d
         "y": y,
         "services": serving(p["desserte"]),
     }
+
+
+def inventory(root: Path) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+    towns, districts, places = geography(root)
+    rows = features(root / "stops.json")
+    days = {row["properties"]["last_update"][:10] for row in rows}
+    points = [stop(row, towns, districts) for row in rows]
+    if len(days) != 1 or len({p["id"] for p in points}) != len(points):
+        raise ValueError("Mixed dates or duplicate stop ids")
+    used = Counter(p["city"] for p in points)
+    return (
+        days.pop(),
+        points,
+        {code: {**places[code], "count": count} for code, count in used.items()},
+    )
