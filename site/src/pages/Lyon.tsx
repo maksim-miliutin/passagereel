@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { formatCount, formatDay } from "../figures";
 import { useLoad } from "../load";
-import { type Catalog, type Line, type Stop, catalog, districtFor, localStops, searchTowns, services, stops } from "../lyon";
+import { type Catalog, type Line, type Stop, accessible, availability, catalog, districtFor, localStops, searchTowns, services, stops } from "../lyon";
 import { Favorites, SaveTown, useSaved } from "../SaveTown";
 import { routeHash } from "../routes";
 import { Broken, Frame, Notice, Waiting } from "../ui";
@@ -151,16 +151,30 @@ function Town({ data, place, code }: { data: Catalog; place: string; code?: stri
 
 function LineView({ line, name, points }: { line: Line; name: string; points: Stop[] })
 {
+	const [filter, select] = useState("");
+	const visible = accessible(points, filter);
 	return (
 		<>
 			<h1>{line.mode} {line.code} · {name}</h1>
 			{line.ends.length > 0 && <p>Terminus de la ligne · {line.ends.join(" · ")}</p>}
+			<label htmlFor="access">Accessibilité et équipements</label>
+			<select id="access" value={filter} onChange={event => select(event.target.value)}>
+				<option value="">Tous les points d’arrêt</option>
+				<option value="pmr">Accessibles aux personnes à mobilité réduite</option>
+				<option value="lift">Avec ascenseur</option>
+				<option value="escalator">Avec escalier mécanique</option>
+			</select>
+			<p className="aside">Équipements recensés par TCL. Leur fonctionnement en temps réel n’est pas vérifié.</p>
+			<p role="status">{visible.length ? visible.length + " sur " + points.length : "Aucun point ne correspond à ce filtre."}</p>
 			<p>Points d’arrêt du secteur, par ordre alphabétique. Chaque quai est compté séparément.</p>
 			<ul className="idf-list">
-				{points.toSorted((a, b) => a.name.localeCompare(b.name, "fr")).map(p => (
+				{visible.toSorted((a, b) => a.name.localeCompare(b.name, "fr")).map(p => (
 					<li className="card" key={p.id}>
 						<b>{p.name}</b> · {p.services[line.code]?.map(d => d === "A" ? "Aller" : "Retour").join(" / ")}
 						<small> · n° {p.id}</small>
+						<p className="aside">Accès PMR · {availability(p.pmr)}<br />
+							Ascenseur · {availability(p.lift)}<br />
+							Escalier mécanique · {availability(p.escalator)}</p>
 						{p.source === "conflict" && <p className="aside">Commune indiquée par TCL, différente du découpage géographique.</p>}
 					</li>
 				))}
