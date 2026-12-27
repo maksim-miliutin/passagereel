@@ -40,8 +40,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: site/public/lyon
-          key: lyon-v2-${{ github.run_id }}
-          restore-keys: lyon-v2-
+          key: lyon-v3-${{ github.run_id }}
+          restore-keys: lyon-v3-
 
       - name: Refresh Lyon routes and stops
         env:
@@ -52,7 +52,9 @@ jobs:
             cp -R "$RUNNER_TEMP/lyon/." site/public/lyon/
           else
             echo "::warning::Could not refresh TCL. Checking the last complete snapshot."
-            test -s site/public/lyon/index.json && test -s site/public/lyon/stops.json || exit 1
+            test -s site/public/lyon/index.json || exit 1
+            test -s site/public/lyon/stops.json || exit 1
+            test -s site/public/lyon/routes/line-A.json || exit 1
           fi
 
       - name: Retrieve the last successful ZOU report
