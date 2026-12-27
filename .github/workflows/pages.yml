@@ -27,7 +27,7 @@ jobs:
       - name: figures
         run: bash deploy/fetch-figures.sh origin site/public/data
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
 
