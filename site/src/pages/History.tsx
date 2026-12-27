@@ -33,6 +33,7 @@ export function History({ line, against }: { line: string; against?: string })
 							))}
 						</select>
 						<Pin href={link(line)} label={selected.service + " " + selected.number} />
+						<a href="#idf/classement">Classement mensuel</a>
 						<label htmlFor="compare">Comparer avec</label>
 						<select id="compare" value={link(line, other ? against : undefined)}
 							onChange={event => { window.location.hash = event.target.value; }}>
