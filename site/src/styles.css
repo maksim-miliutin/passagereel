@@ -1731,3 +1731,14 @@ details p {
 .saved-line a {
 	overflow-wrap: anywhere;
 }
+
+.town-table {
+	table-layout: fixed;
+	overflow-wrap: anywhere;
+}
+.town-table tr > :first-child {
+	width: 40%;
+}
+.town-table tr > :nth-child(2) {
+	text-align: center;
+}
