@@ -3,6 +3,7 @@ import { useState } from "react";
 import { formatCount, formatDay } from "../figures";
 import { useLoad } from "../load";
 import { type Catalog, type Line, type Stop, catalog, districtFor, localStops, searchTowns, services, stops } from "../lyon";
+import { Favorites, SaveTown, useSaved } from "../SaveTown";
 import { routeHash } from "../routes";
 import { Broken, Frame, Notice, Waiting } from "../ui";
 
@@ -20,13 +21,21 @@ function Scope({ active }: { active?: string })
 	);
 }
 
+function SavedLyon()
+{
+	const result = useLoad(catalog, "lyon");
+	return result.state === "ready" ? <Favorites page="lyon" cities={result.value.cities} /> : null;
+}
+
 export function LyonCard()
 {
+	const { codes } = useSaved();
 	return (
 		<section className="card idf idf-home">
 			<h2>Lyon et sa région</h2>
 			<p>Retrouvez les lignes et les arrêts TCL de votre commune.</p>
 			<Scope />
+			{codes?.some(code => /^(01|38|42|69|71)/u.test(code)) && <SavedLyon />}
 			<a href={link("reseau")}>Chercher une commune du réseau TCL →</a>
 		</section>
 	);
@@ -64,6 +73,7 @@ function Towns({ data, area }: { data: Catalog; area: string })
 	return (
 		<>
 			<h1>{area === "metropole" ? "Métropole de Lyon" : "Réseau TCL"}</h1>
+			<Favorites cities={data.cities} page="lyon" />
 			<label htmlFor="lyon-town">Commune, code postal ou code Insee</label>
 			<input id="lyon-town" type="search" value={query} placeholder="Bron, 69002…" onChange={e => { search(e.target.value); show(24); }} />
 			<p role="status">{towns.length === 0 ? "Aucune commune trouvée." : towns.length + (towns.length === 1 ? " commune" : " communes")}</p>
@@ -106,6 +116,7 @@ function Town({ data, place, code }: { data: Catalog; place: string; code?: stri
 	return (
 		<>
 			<h1>{name}</h1>
+			{!district && <SaveTown code={town.code} />}
 			{town.code === "69123" && (
 				<nav className="idf-scope" aria-label="Arrondissements">
 					<a href={link("69123")}>Tout Lyon</a>

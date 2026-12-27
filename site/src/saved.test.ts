@@ -31,3 +31,11 @@ test("ignore malformed or duplicated entries", () =>
 	expect(savedCodes({ getItem: () => '["75056","75056",12345,"<script>"]' })).toEqual(["75056"]);
 	expect(() => updateSaved(memory(), "Paris", true)).toThrow();
 });
+
+test("removing Lyon leaves Paris favorites intact", () =>
+{
+	const store = memory();
+	updateSaved(store, "75056", true);
+	expect(updateSaved(store, "69123", true)).toEqual(["69123", "75056"]);
+	expect(updateSaved(store, "69123", false)).toEqual(["75056"]);
+});
