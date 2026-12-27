@@ -34,3 +34,19 @@ export function projection(paths: Pair[][], points: Stop[])
 		190 - (y - (south + north) / 2) * scale,
 	];
 }
+
+// Reserve a row for each label so neighboring platforms don't print over one another.
+export function labels(points: Stop[], xy: (x: number, y: number) => Pair, view: { x: number; y: number; zoom: number })
+{
+	const result: { id: number; name: string; x: number; y: number; right: boolean }[] = [];
+	for (const point of points)
+	{
+		const [x, y] = xy(point.x, point.y);
+		const horizontal = (x - view.x) * view.zoom;
+		const vertical = (y - view.y) * view.zoom;
+		if (Math.abs(horizontal) > 287 || Math.abs(vertical) > 167) continue;
+		if (result.some(label => label.name === point.name || Math.abs(label.y - y) * view.zoom < 48)) continue;
+		result.push({ id: point.id, name: point.name, x, y, right: horizontal > 0 });
+	}
+	return result;
+}
