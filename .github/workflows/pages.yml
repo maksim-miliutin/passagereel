@@ -40,8 +40,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: site/public/lyon
-          key: lyon-v1-${{ github.run_id }}
-          restore-keys: lyon-v1-
+          key: lyon-v2-${{ github.run_id }}
+          restore-keys: lyon-v2-
 
       - name: Refresh Lyon routes and stops
         env:
