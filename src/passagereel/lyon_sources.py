@@ -59,3 +59,7 @@ def features(path: Path) -> list[dict[str, Any]]:
     if not rows or len(rows) != int(data["numberMatched"]):
         raise ValueError(f"Incomplete layer {path.name}")
     return rows
+
+
+LINES = ("tcllignebus_2_0_0", "tcllignemf_2_0_0", "tcllignetram_2_0_0", "tcllignefluv")
+SOURCES.update({name: layer(name) for name in LINES})
