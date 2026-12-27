@@ -7,6 +7,7 @@ import type { Point } from "./nearby";
 export type Route =
 	| { page: "home" }
 	| { page: "method" }
+	| { page: "towns" }
 	| { page: "ranking" }
 	| { page: "history"; line: string; against?: string }
 	| { page: "lyon"; place: string; line?: string }
@@ -35,6 +36,7 @@ export function parseRoute(hash: string): Route
 	}
 
 	if (path === "idf/classement") return { page: "ranking" };
+	if (path === "communes/comparer") return { page: "towns" };
 	const parts = path.split("/").map(decode);
 	const [first, second, third] = parts;
 	if (first === "lyon")
@@ -112,6 +114,8 @@ export function routeHash(route: Route): string
 			return "#";
 		case "ranking":
 			return "#idf/classement";
+		case "towns":
+			return "#communes/comparer";
 		case "method":
 			return "#methode";
 		case "history":
