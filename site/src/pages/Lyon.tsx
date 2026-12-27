@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { formatCount, formatDay } from "../figures";
 import { useLoad } from "../load";
-import { type Catalog, type Line, type Stop, catalog, localStops, searchTowns, services, stops } from "../lyon";
+import { type Catalog, type Line, type Stop, catalog, districtFor, localStops, searchTowns, services, stops } from "../lyon";
 import { routeHash } from "../routes";
 import { Broken, Frame, Notice, Waiting } from "../ui";
 
@@ -59,16 +59,22 @@ function Towns({ data, area }: { data: Catalog; area: string })
 	const [query, search] = useState("");
 	const [limit, show] = useState(24);
 	const towns = searchTowns(data.cities, area, query);
+	const district = districtFor(query);
+	const postal = query.replace(/\s/gu, "");
 	return (
 		<>
 			<h1>{area === "metropole" ? "Métropole de Lyon" : "Réseau TCL"}</h1>
-			<label htmlFor="lyon-town">Commune ou code Insee</label>
-			<input id="lyon-town" type="search" value={query} placeholder="Bron, Écully…" onChange={e => { search(e.target.value); show(24); }} />
+			<label htmlFor="lyon-town">Commune, code postal ou code Insee</label>
+			<input id="lyon-town" type="search" value={query} placeholder="Bron, 69002…" onChange={e => { search(e.target.value); show(24); }} />
 			<p role="status">{towns.length === 0 ? "Aucune commune trouvée." : towns.length + (towns.length === 1 ? " commune" : " communes")}</p>
+			{district && <a href={link(district)}>Lyon · {district.at(-1)}{district.endsWith("1") ? "er" : "e"} arrondissement →</a>}
 			<ul className="idf-list">
 				{towns.slice(0, limit).map(town => (
 					<li key={town.code}><a className="card" href={link(town.code)}>
-						<span>{town.name} ({town.code.slice(0, 2)})</span>
+						<span>{town.name} ({town.code.slice(0, 2)})
+							{town.postal.includes(postal) ? <small><br />Code postal {postal}</small>
+								: town.code === postal && <small><br />Code Insee {town.code}</small>}
+						</span>
 						<small>{formatCount(town.count)} {town.count === 1 ? "arrêt" : "arrêts"} →</small>
 					</a></li>
 				))}
