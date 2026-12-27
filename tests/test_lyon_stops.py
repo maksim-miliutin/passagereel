@@ -27,7 +27,9 @@ def test_fill_only_missing_communes() -> None:
     row = {"properties": p, "geometry": {"coordinates": [4.85, 45.75]}}
     assert stop(row, bounds, bounds)["city"] == "69266"
     p["insee"] = "69381"
+    p.update(pmr=True, ascenseur=False, escalator=None)
     result = stop(row, bounds, bounds)
+    assert (result["pmr"], result["lift"], result["escalator"]) == (True, False, None)
     assert (result["city"], result["district"], result["source"]) == ("69123", "69381", "conflict")
 
 

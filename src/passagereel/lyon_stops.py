@@ -44,6 +44,9 @@ def stop(feature: dict[str, Any], towns: Boundaries, districts: Boundaries) -> d
         else "tcl",
         "x": x,
         "y": y,
+        "pmr": p.get("pmr"),
+        "lift": p.get("ascenseur"),
+        "escalator": p.get("escalator"),
         "services": serving(p["desserte"]),
     }
 
