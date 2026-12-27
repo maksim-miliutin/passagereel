@@ -1,3 +1,4 @@
+import { Pin } from "../FavoriteLines";
 import { Comparison } from "../Comparison";
 import { routeHash } from "../routes";
 import { lineKey, monthLabel, rateLabel, report } from "../history";
@@ -31,6 +32,7 @@ export function History({ line, against }: { line: string; against?: string })
 								</option>
 							))}
 						</select>
+						<Pin href={link(line)} label={selected.service + " " + selected.number} />
 						<label htmlFor="compare">Comparer avec</label>
 						<select id="compare" value={link(line, other ? against : undefined)}
 							onChange={event => { window.location.hash = event.target.value; }}>

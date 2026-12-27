@@ -1,3 +1,4 @@
+import { FavoriteLines } from "../FavoriteLines";
 import { useEffect, useState } from "react";
 
 import { type Collection, label, loadCollection } from "../collection";
@@ -118,6 +119,7 @@ export function Home()
 				</div>
 				<div className="scene-card"><Scene /></div>
 			</div>
+			<FavoriteLines />
 			<ParisCard />
 			<LyonCard />
 			<section className="net">

@@ -1,3 +1,4 @@
+import { Pin } from "../FavoriteLines";
 import { useState } from "react";
 
 import { formatCount, formatDay } from "../figures";
@@ -111,7 +112,7 @@ function Town({ data, place, code }: { data: Catalog; place: string; code?: stri
 	const lines = services(here, points, mode, query);
 	const line = here.find(item => item.code === code);
 	const name = town.name + (district ? " · " + place.at(-1) + (place.endsWith("1") ? "er" : "e") + " arrondissement" : "");
-	if (code) return line ? <LineView day={data.day} key={code} line={line} name={name} points={points.filter(p => p.services[code])} />
+	if (code) return line ? <LineView place={place} day={data.day} key={code} line={line} name={name} points={points.filter(p => p.services[code])} />
 		: <Notice title="Ligne introuvable dans cette commune" />;
 
 	return (
@@ -150,13 +151,14 @@ function Town({ data, place, code }: { data: Catalog; place: string; code?: stri
 	);
 }
 
-function LineView({ day, line, name, points }: { day: string; line: Line; name: string; points: Stop[] })
+function LineView({ day, line, name, points, place }: { place: string; day: string; line: Line; name: string; points: Stop[] })
 {
 	const [filter, select] = useState("");
 	const visible = accessible(points, filter);
 	return (
 		<>
 			<h1>{line.mode} {line.code} · {name}</h1>
+			<Pin href={link(place, line.code)} label={line.mode + " " + line.code + " · " + name} />
 			{line.ends.length > 0 && <p>Terminus de la ligne · {line.ends.join(" · ")}</p>}
 			<label htmlFor="access">Accessibilité et équipements</label>
 			<select id="access" value={filter} onChange={event => select(event.target.value)}>

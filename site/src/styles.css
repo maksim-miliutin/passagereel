@@ -1721,3 +1721,13 @@ details p {
 		margin-left: auto;
 	}
 }
+
+.saved-line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.saved-line a {
+	overflow-wrap: anywhere;
+}
