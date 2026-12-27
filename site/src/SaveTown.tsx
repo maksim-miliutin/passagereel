@@ -57,7 +57,7 @@ export function SaveTown({ code }: { code: string })
 	);
 }
 
-export function Favorites({ cities }: { cities: Commune[] })
+export function Favorites({ cities, page = "idf" }: { cities: Pick<Commune, "name" | "code">[]; page?: "idf" | "lyon" })
 {
 	const { codes } = useSaved();
 	const towns = codes?.flatMap(code => cities.find(city => city.code === code) ?? []);
@@ -67,7 +67,7 @@ export function Favorites({ cities }: { cities: Commune[] })
 		<nav aria-label="Mes communes" className="idf-scope">
 			<strong>Mes communes</strong>
 			{towns.map(city => (
-				<a key={city.code} href={routeHash({ page: "idf", place: city.code })}>
+				<a key={city.code} href={routeHash({ page, place: city.code })}>
 					{city.name} ({city.code.slice(0, 2)})
 				</a>
 			))}
