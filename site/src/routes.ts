@@ -8,6 +8,7 @@ export type Route =
 	| { page: "home" }
 	| { page: "method" }
 	| { page: "history"; line: string; against?: string }
+	| { page: "lyon"; place: string; line?: string }
 	| { page: "idf"; place: string }
 	| { page: "network"; network: string }
 	| { page: "near"; network: string; at: Point }
@@ -34,6 +35,15 @@ export function parseRoute(hash: string): Route
 
 	const parts = path.split("/").map(decode);
 	const [first, second, third] = parts;
+	if (first === "lyon")
+	{
+		if (parts.length === 1) return { page: "lyon", place: "reseau" };
+		if (!second || !/^(metropole|reseau|[0-9]{5})$/u.test(second)) return { page: "missing" };
+		if (parts.length === 2) return { page: "lyon", place: second };
+		if (parts.length === 4 && third === "ligne" && parts[3] && /^[a-zA-Z0-9]+$/u.test(parts[3]))
+			return { page: "lyon", place: second, line: parts[3] };
+		return { page: "missing" };
+	}
 	if (first === "idf" && second === "historique" && parts.length === 3 && third && /^(rer|transilien)-[a-z]$/u.test(third))
 	{
 		const against = new URLSearchParams(rawQuery).get("avec");
@@ -100,6 +110,8 @@ export function routeHash(route: Route): string
 			return "#methode";
 		case "history":
 			return `#idf/historique/${route.line}` + (route.against ? "?avec=" + route.against : "");
+		case "lyon":
+			return "#lyon/" + route.place + (route.line ? "/ligne/" + route.line : "");
 		case "idf":
 			return `#idf/${route.place}`;
 		case "network":

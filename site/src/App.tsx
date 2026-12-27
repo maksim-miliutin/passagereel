@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { History } from "./pages/History";
 import { Home } from "./pages/Home";
 import { LinePage } from "./pages/LinePage";
+import { Lyon } from "./pages/Lyon";
 import { Method } from "./pages/Method";
 import { Near } from "./pages/Near";
 import { Paris } from "./pages/Paris";
@@ -36,6 +37,8 @@ export function App()
 			return <Method />;
 		case "history":
 			return <History line={route.line} against={route.against} />;
+		case "lyon":
+			return <Lyon place={route.place} line={route.line} />;
 		case "idf":
 			return <Paris place={route.place} />;
 		case "network":
