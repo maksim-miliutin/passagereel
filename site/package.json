@@ -11,7 +11,7 @@
 		"dev": "vite",
 		"typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
 		"test": "vitest run --passWithNoTests",
-		"build": "vite build",
+		"build": "vite build && node scripts/cities.mjs",
 		"preview": "vite preview"
 	},
 	"dependencies": {
