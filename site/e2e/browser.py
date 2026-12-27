@@ -1,0 +1,65 @@
+"""Run against the production build, without upstream services."""
+
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import Page, expect, sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+def fits(page: Page) -> None:
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), page.url
+
+
+def journeys(page: Page, base: str) -> None:
+    page.goto(base + "#idf/classement")
+    page.get_by_label("Réseau", exact=True).select_option(label="RER")
+    page.locator(".idf-list a").first.wait_for()
+    fits(page)
+    with page.expect_download() as download:
+        page.get_by_text("Télécharger le classement (CSV)").click()
+    csv = download.value.path().read_text(encoding="utf-8-sig")
+    assert "RER" in csv and "Transilien" not in csv
+    page.locator(".idf-list a").first.click()
+    page.get_by_text("Ajouter à mes lignes").click()
+    page.goto(base + "#")
+    page.reload()
+    page.locator(".saved-line a").click()
+    page.get_by_text("Retirer de mes lignes").click()
+    page.goto(base + "#communes/comparer")
+    expect(page.locator(".town-table thead")).to_contain_text("Versailles")
+    page.get_by_label("Deuxième commune").select_option("92012")
+    expect(page.locator(".town-table thead")).to_contain_text("Boulogne")
+    fits(page)
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[1] / "dist"
+    handler = partial(Handler, directory=str(root))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/"
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        for width in (320, 390, 1280):
+            page = browser.new_page(viewport={"width": width, "height": 900}, locale="fr-FR")
+            page.set_default_timeout(8000)
+            errors: list[str] = []
+            page.on("pageerror", lambda error, log=errors: log.append(str(error)))
+            page.route("https://**", lambda route: route.abort())
+            journeys(page, base)
+            assert not errors, errors
+            page.context.close()
+            print(f"Chromium {width}px OK", flush=True)
+        browser.close()
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
