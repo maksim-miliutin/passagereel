@@ -1,7 +1,7 @@
 import { parseRoute, routeHash } from "./routes";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { type Stop, localStops, searchTowns, services, stops } from "./lyon";
+import { type Stop, districtFor, localStops, searchTowns, services, stops } from "./lyon";
 
 const towns = [{ code: "69081", name: "Écully", metro: true, count: 4, postal: ["69130"] }];
 const points: Stop[] = [{
@@ -38,4 +38,13 @@ test("deep links keep the selected territory", () =>
 	const route = { page: "lyon", place: "69382", line: "A" } as const;
 	expect(parseRoute(routeHash(route))).toEqual(route);
 	expect(parseRoute("#lyon/69123/ligne/..")).toEqual({ page: "missing" });
+});
+
+test("postcodes keep colliding INSEE results and district shortcuts", () =>
+{
+	const other = { ...towns[0]!, code: "69130", name: "Autre", postal: ["69999"] };
+	expect(searchTowns([other, ...towns], "reseau", "69130")).toEqual([...towns, other]);
+	expect(searchTowns(towns, "reseau", "69 130")).toEqual(towns);
+	expect(districtFor("69 002")).toBe("69382");
+	expect(districtFor("69000")).toBeUndefined();
 });

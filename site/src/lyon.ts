@@ -13,12 +13,20 @@ export function fold(value: string)
 		.replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+export function districtFor(query: string)
+{
+	const postal = query.replace(/\s/gu, "");
+	return /^6900[1-9]$/u.test(postal) ? "6938" + postal.at(-1) : undefined;
+}
+
 export function searchTowns(cities: Town[], area: string, query: string)
 {
 	const term = fold(query);
+	const postal = query.replace(/\s/gu, "");
 	return cities.filter(town => (area !== "metropole" || town.metro)
-		&& (fold(town.name).includes(term) || town.code.startsWith(term)))
-		.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+		&& (fold(town.name).includes(term) || town.code.startsWith(term) || town.postal.includes(postal)))
+		.sort((a, b) => Number(b.postal.includes(postal)) - Number(a.postal.includes(postal))
+			|| a.name.localeCompare(b.name, "fr"));
 }
 
 export function localStops(points: Stop[], place: string)
