@@ -1,7 +1,7 @@
 import { parseRoute, routeHash } from "./routes";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { type Stop, districtFor, localStops, searchTowns, services, stops } from "./lyon";
+import { type Stop, accessible, availability, districtFor, localStops, searchTowns, services, stops } from "./lyon";
 
 const towns = [{ code: "69081", name: "Écully", metro: true, count: 4, postal: ["69130"] }];
 const points: Stop[] = [{
@@ -47,4 +47,14 @@ test("postcodes keep colliding INSEE results and district shortcuts", () =>
 	expect(searchTowns(towns, "reseau", "69 130")).toEqual(towns);
 	expect(districtFor("69 002")).toBe("69382");
 	expect(districtFor("69000")).toBeUndefined();
+});
+
+test("only explicit accessibility flags qualify a platform", () =>
+{
+	const rows = [true, false, null].map(pmr => ({ ...points[0]!, pmr, lift: false }));
+	expect(rows.map(row => availability(row.pmr))).toEqual(["oui", "non", "non renseigné"]);
+	expect(accessible(rows, "pmr")).toEqual([rows[0]]);
+	expect(accessible(rows, "lift")).toEqual([]);
+	expect(accessible(points, "escalator")).toEqual([]);
+	expect(availability(undefined)).toBe("non renseigné");
 });
