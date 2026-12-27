@@ -1,3 +1,4 @@
+import { download } from "../csv";
 import { Pin } from "../FavoriteLines";
 import { Comparison } from "../Comparison";
 import { routeHash } from "../routes";
@@ -62,6 +63,13 @@ export function History({ line, against }: { line: string; against?: string })
 								</details>
 							</>
 						)}
+						<button className="quiet" onClick={() => {
+							const lines = other ? [selected, other] : [selected];
+							download("sncf-" + line + (other ? "-" + against : ""), [
+								["Mois", ...lines.map(item => item.service + " " + item.number + " (%)")],
+								...data.months.map((month, i) => [month, ...lines.map(item => item.rates[i] ?? null)]),
+							]);
+						}}>Télécharger les 12 mois (CSV)</button>
 						<p className="aside">Source · <a href="https://ressources.data.sncf.com/explore/dataset/ponctualite-mensuelle-transilien/">SNCF, données mensuelles</a> · <a href="#methode">Méthode</a></p>
 					</div>
 				)}
