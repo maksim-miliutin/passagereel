@@ -1,7 +1,9 @@
 """Public sources only. No account or real-time credentials are required."""
 
+import json
 import time
 from pathlib import Path
+from typing import Any
 from urllib.request import urlopen
 
 from .lyon_geo import DEPARTMENTS, DISTRICTS
@@ -38,3 +40,22 @@ def download(root: Path) -> None:
                 if attempt == 2:
                     raise
                 time.sleep(2**attempt)
+
+
+def layer(name: str) -> str:
+    return (
+        "https://data.grandlyon.com/geoserver/sytral/ows?service=WFS&version=2.0.0"
+        f"&request=GetFeature&typeNames=sytral:tcl_sytral.{name}"
+        "&outputFormat=application%2Fjson&srsName=EPSG:4326"
+    )
+
+
+SOURCES["stops"] = layer("tclarret")
+
+
+def features(path: Path) -> list[dict[str, Any]]:
+    data = json.loads(path.read_text("utf-8"))
+    rows: list[dict[str, Any]] = data["features"]
+    if not rows or len(rows) != int(data["numberMatched"]):
+        raise ValueError(f"Incomplete layer {path.name}")
+    return rows
