@@ -8,6 +8,7 @@ import { routeHash } from "../routes";
 import { Scene } from "../scene";
 import { Frame, SOURCE } from "../ui";
 import { ParisCard } from "./Paris";
+import { LyonCard } from "./Lyon";
 import { Overview } from "./Overview";
 
 const zou = "zou-express";
@@ -118,6 +119,7 @@ export function Home()
 				<div className="scene-card"><Scene /></div>
 			</div>
 			<ParisCard />
+			<LyonCard />
 			<section className="net">
 				<h2>Autres réseaux</h2>
 				<NetworkCards networks={networks.state === "ready" ? networks.value : []} status={status} />

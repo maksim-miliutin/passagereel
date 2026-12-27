@@ -1,3 +1,4 @@
+import { parseRoute, routeHash } from "./routes";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { type Stop, localStops, searchTowns, services, stops } from "./lyon";
@@ -30,4 +31,11 @@ test("reject a mixed snapshot", async () =>
 {
 	vi.stubGlobal("fetch", async () => Response.json({ day: "2026-12-15", points }));
 	await expect(stops("2026-12-26")).rejects.toThrow("Stale");
+});
+
+test("deep links keep the selected territory", () =>
+{
+	const route = { page: "lyon", place: "69382", line: "A" } as const;
+	expect(parseRoute(routeHash(route))).toEqual(route);
+	expect(parseRoute("#lyon/69123/ligne/..")).toEqual({ page: "missing" });
 });
