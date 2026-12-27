@@ -72,7 +72,19 @@ def main() -> None:
             page.set_default_timeout(8000)
             errors: list[str] = []
             page.on("pageerror", lambda error, log=errors: log.append(str(error)))
-            page.route("https://**", lambda route: route.abort())
+            # A service worker can bypass Playwright's request routing.
+            # Reject external fetches in the page before they reach the worker.
+            page.add_init_script("""
+                const request = window.fetch.bind(window);
+                window.fetch = (input, options) => {
+                    const path = input instanceof Request ? input.url : input;
+                    const url = new URL(path, location.href);
+                    if (url.origin !== location.origin) {
+                        return Promise.reject(new TypeError("Offline test"));
+                    }
+                    return request(input, options);
+                };
+            """)
             journeys(page, base)
             outages(page, base)
             assert not errors, errors
