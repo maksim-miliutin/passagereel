@@ -3,6 +3,7 @@ export type Line = { code: string; mode: string; color: string; ends: string[] }
 export type Stop = {
 	id: number; name: string; city: string; district: string | null;
 	source: "tcl" | "conflict" | "boundary"; x: number; y: number;
+	pmr?: boolean | null; lift?: boolean | null; escalator?: boolean | null;
 	services: Record<string, string[]>;
 };
 export type Catalog = { day: string; cities: Town[]; lines: Line[] };
@@ -74,4 +75,18 @@ export async function stops(day: string): Promise<Stop[]>
 	const data = await read("stops") as { day: string; points: Stop[] };
 	if (data.day !== day || !Array.isArray(data.points)) throw new Error("Stale TCL export");
 	return data.points;
+}
+
+export function availability(value: boolean | null | undefined)
+{
+	if (value == null) return "non renseigné";
+	return value ? "oui" : "non";
+}
+
+export function accessible(points: Stop[], filter: string)
+{
+	if (filter === "pmr") return points.filter(p => p.pmr === true);
+	if (filter === "lift") return points.filter(p => p.lift === true);
+	if (filter === "escalator") return points.filter(p => p.escalator === true);
+	return points;
 }
