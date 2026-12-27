@@ -24,6 +24,7 @@ export function Frame({ back, children }: { back?: { href: string; label: string
 				{children}
 			</main>
 			<footer className="foot">
+				<a href="#installation">Installer PassageRéel</a>
 				<a href="#donnees/etat">État des données</a>
 				<span>Données ouvertes · <a href="https://transport.data.gouv.fr/">transport.data.gouv.fr</a></span>
 				<a href={SOURCE}>Code source</a>
