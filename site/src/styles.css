@@ -1676,3 +1676,40 @@ details p {
 .comparison div:last-child i {
 	background: #148170;
 }
+
+.tcl-map {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+.tcl-map svg {
+	display: block;
+	width: 100%;
+	aspect-ratio: 600 / 380;
+	background: #edf4fb;
+	border-radius: 8px;
+	cursor: grab;
+}
+.tcl-map svg:active {
+	cursor: grabbing;
+}
+.tcl-map circle {
+	cursor: pointer;
+}
+.tcl-controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+.tcl-controls strong {
+	margin-right: auto;
+}
+.tcl-controls button {
+	min-width: 44px;
+	min-height: 44px;
+	padding: 6px 10px;
+}
+.tcl-controls button:disabled {
+	opacity: 0.45;
+}
