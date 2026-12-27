@@ -5,6 +5,7 @@ import { useLoad } from "../load";
 import { type Catalog, type Line, type Stop, accessible, availability, catalog, districtFor, localStops, searchTowns, services, stops } from "../lyon";
 import { Favorites, SaveTown, useSaved } from "../SaveTown";
 import { routeHash } from "../routes";
+import { RouteMap } from "../RouteMap";
 import { Broken, Frame, Notice, Waiting } from "../ui";
 
 const link = (place: string, line?: string) => routeHash({ page: "lyon", place, line });
@@ -110,7 +111,7 @@ function Town({ data, place, code }: { data: Catalog; place: string; code?: stri
 	const lines = services(here, points, mode, query);
 	const line = here.find(item => item.code === code);
 	const name = town.name + (district ? " · " + place.at(-1) + (place.endsWith("1") ? "er" : "e") + " arrondissement" : "");
-	if (code) return line ? <LineView key={code} line={line} name={name} points={points.filter(p => p.services[code])} />
+	if (code) return line ? <LineView day={data.day} key={code} line={line} name={name} points={points.filter(p => p.services[code])} />
 		: <Notice title="Ligne introuvable dans cette commune" />;
 
 	return (
@@ -149,7 +150,7 @@ function Town({ data, place, code }: { data: Catalog; place: string; code?: stri
 	);
 }
 
-function LineView({ line, name, points }: { line: Line; name: string; points: Stop[] })
+function LineView({ day, line, name, points }: { day: string; line: Line; name: string; points: Stop[] })
 {
 	const [filter, select] = useState("");
 	const visible = accessible(points, filter);
@@ -166,6 +167,7 @@ function LineView({ line, name, points }: { line: Line; name: string; points: St
 			</select>
 			<p className="aside">Équipements recensés par TCL. Leur fonctionnement en temps réel n’est pas vérifié.</p>
 			<p role="status">{visible.length ? visible.length + " sur " + points.length : "Aucun point ne correspond à ce filtre."}</p>
+			<RouteMap key={filter} day={day} line={line} points={points} visible={visible} />
 			<p>Points d’arrêt du secteur, par ordre alphabétique. Chaque quai est compté séparément.</p>
 			<ul className="idf-list">
 				{visible.toSorted((a, b) => a.name.localeCompare(b.name, "fr")).map(p => (
