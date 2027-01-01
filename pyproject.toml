@@ -21,7 +21,7 @@ dev = [
     "mypy==2.4.1",
     "pytest==9.2.0",
     "ruff==0.17.7",
-    "types-protobuf==7.35.1.20261122",
+    "types-protobuf==7.37.0.20261227",
 ]
 
 [tool.setuptools.packages.find]
