@@ -37,7 +37,7 @@ jobs:
         run: python -m passagereel.idf_site site/public/ile-de-france --fallback
 
       - name: Restore the last complete TCL directory
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: site/public/lyon
           key: lyon-v3-${{ github.run_id }}
